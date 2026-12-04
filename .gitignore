@@ -363,3 +363,6 @@ packages/
 ## Health checks / status
 **/healthchecks/
 **/status/
+
+# Imágenes subidas de productos
+wwwroot/uploads/productos/
