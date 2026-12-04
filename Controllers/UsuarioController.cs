@@ -1,10 +1,12 @@
 using System.Security.Claims;
 using AutoMapper;
 using computerChip.DTOs.Responses.Usuario;
+using computerChip.DTOs.Requests.Usuario;
 using computerChip.Services.Interfaces;
 using computerChip.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using computerChip.Models;
 
 namespace computerChip.Controllers
 {
@@ -21,6 +23,24 @@ namespace computerChip.Controllers
         {
             _usuarioService = usuarioService;
             _mapper = mapper;
+        }
+
+        // ============================================
+        // PUT: api/usuario/perfil/{id}
+        // ============================================
+
+        [HttpPut("perfil/{id}")]
+        public async Task<IActionResult> UpdatePerfil(int id, [FromBody] UsuarioUpdateRequest request)
+        {
+            if (!User.IsInRole("Admin") && User.GetUserId() != id)
+            return BadRequest("ID no coincide");
+            if (request == null) return BadRequest(new { message = "Datos inválidos" });
+            var usuarioToUpdate = _mapper.Map<Usuarios>(request);
+            usuarioToUpdate.id = id;
+            var updated = await _usuarioService.UpdateUserAsync(id, usuarioToUpdate);
+            if (!updated)
+                return NotFound(new { Error = "Usuario no encontrado" });
+            return Ok(new { Message = "Perfil actualizado correctamente" });
         }
 
         // ============================================

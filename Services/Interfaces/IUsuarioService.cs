@@ -23,7 +23,7 @@ namespace computerChip.Services.Interfaces
         // OPERACIONES DE MODIFICACIÓN
         // ============================================
         Task<Usuarios> CreateUserAsync(Usuarios usuario, string? password = null);
-        Task<bool> UpdateUserAsync(int id, string nombreCompleto, string celular);
+        Task<bool> UpdateUserAsync(int id, Usuarios usuarios);
         Task<bool> UpdateUserEmailAsync(int id, string email);
         Task<bool> ChangePasswordAsync(int id, string currentPassword, string newPassword);
         Task<bool> SoftDeleteUserAsync(int id);

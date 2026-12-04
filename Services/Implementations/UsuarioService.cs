@@ -101,9 +101,25 @@ namespace computerChip.Services.Implementations
             return usuario;
         }
 
-        public async Task<bool> UpdateUserAsync(int id, string nombreCompleto, string celular)
+        public async Task<bool> UpdateUserAsync(int id, Usuarios usuarios)
         {
-            return await _usuarioRepository.UpdateUserDataAsync(id, nombreCompleto, celular);
+            var usuario = await _usuarioRepository.GetByIdAsync(id);
+            if (usuario == null || usuario.deletedAt != null) return false;
+
+            usuario.nombreCompleto = usuarios.nombreCompleto;
+            usuario.celular = usuarios.celular;
+            usuario.pais = usuarios.pais;
+            usuario.provincia = usuarios.provincia;
+            usuario.ciudad = usuarios.ciudad;
+            usuario.calle = usuarios.calle;
+            usuario.numero = usuarios.numero;
+            usuario.updatedAt = DateTime.Now;
+
+            _usuarioRepository.Update(usuario);
+
+            
+            await _usuarioRepository.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> UpdateUserEmailAsync(int id, string email)
