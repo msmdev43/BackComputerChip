@@ -95,25 +95,14 @@ namespace computerChip.Controllers
             return Ok(stats);
         }
 
-        // Flujo tradicional de carrito: autenticado. El nuevo checkout usa /api/checkout/pedidos.
+        // El flujo anterior basado en carrito fue reemplazado por /api/Checkout/pedidos.
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] PedidoCreateRequest request)
+        public IActionResult Create()
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            try
+            return StatusCode(StatusCodes.Status410Gone, new
             {
-                var usuarioId = User.GetUserId();
-                var pedido = await _pedidoService.CreatePedidoFromCarritoAsync(usuarioId, request.MetodoPagoId, request.ZonaEnvioId);
-                if (request.OfertaId.HasValue && request.OfertaId.Value > 0)
-                {
-                    pedido.OfertaId = request.OfertaId.Value;
-                    await _pedidoService.UpdateEstadoAsync(pedido.id, pedido.estado);
-                }
-                var response = _mapper.Map<PedidoResponse>(pedido);
-                return CreatedAtAction(nameof(GetById), new { id = pedido.id }, response);
-            }
-            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
-            catch (Exception) { return StatusCode(500, new { error = "Error al crear el pedido" }); }
+                error = "Este endpoint fue reemplazado. Utilizá POST /api/Checkout/pedidos."
+            });
         }
 
         [HttpPut("{id}/confirmar")]

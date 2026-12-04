@@ -159,12 +159,6 @@ namespace computerChip.Services.Implementations
             await _pedidoRepository.AddAsync(pedido);
             await _pedidoRepository.SaveChangesAsync();
 
-            // ✅ Actualizar stock de productos a false (no disponible)
-            foreach (var item in carrito.CarritoProductos)
-            {
-                await _productoRepository.UpdateStockAsync(item.productoId, false);
-            }
-
             // Convertir carrito a pedido
             await _carritoService.ConvertCarritoToPedidoAsync(usuarioId);
 
@@ -177,15 +171,8 @@ namespace computerChip.Services.Implementations
             if (pedido == null)
                 return false;
 
-            // ✅ Devolver stock (disponible = true)
-            foreach (var item in pedido.Items)
-            {
-                foreach (var productoItem in item.ItemPedidoProductos)
-                {
-                    await _productoRepository.UpdateStockAsync(productoItem.productoId, true);
-                }
-            }
-
+            // La disponibilidad es administrada manualmente. Cancelar un pedido
+            // nunca modifica automáticamente el indicador stock del producto.
             return await UpdateEstadoAsync(pedidoId, EstadoPedido.CANCELADO);
         }
 

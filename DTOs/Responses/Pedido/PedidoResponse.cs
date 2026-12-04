@@ -4,14 +4,26 @@ namespace computerChip.DTOs.Responses.Pedido
     public class PedidoResponse
     {
         public int Id { get; set; }
+        public string Numero { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
+        public string EstadoPago { get; set; } = string.Empty;
         public string EstadoColor { get; set; } = string.Empty;
+        public decimal Subtotal { get; set; }
+        public decimal Envio { get; set; }
         public decimal Total { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public string MetodoPago { get; set; } = string.Empty;
         public string ZonaEnvio { get; set; } = string.Empty;
+        public string CompradorNombre { get; set; } = string.Empty;
+        public string CompradorEmail { get; set; } = string.Empty;
+        public string CompradorTelefono { get; set; } = string.Empty;
+        public string EntregaTipo { get; set; } = string.Empty;
+        public string EntregaProvincia { get; set; } = string.Empty;
+        public string EntregaCiudad { get; set; } = string.Empty;
+        public string EntregaCodigoPostal { get; set; } = string.Empty;
         public string DireccionEnvio { get; set; } = string.Empty;
+        public string? Observaciones { get; set; }
         public List<PedidoItemResponse> Items { get; set; } = new();
         public UsuarioResumenResponse Usuario { get; set; } = new();
         public OfertaResumenResponse? Oferta { get; set; }
@@ -45,10 +57,22 @@ namespace computerChip.DTOs.Responses.Pedido
     public class PedidoListResponse
     {
         public int Id { get; set; }
+        public string Numero { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
+        public string EstadoPago { get; set; } = string.Empty;
+        public decimal Subtotal { get; set; }
+        public decimal Envio { get; set; }
         public decimal Total { get; set; }
         public DateTime CreatedAt { get; set; }
         public string UsuarioNombre { get; set; } = string.Empty;
+        public string CompradorNombre { get; set; } = string.Empty;
+        public string CompradorEmail { get; set; } = string.Empty;
+        public string CompradorTelefono { get; set; } = string.Empty;
+        public string EntregaTipo { get; set; } = string.Empty;
+        public string EntregaProvincia { get; set; } = string.Empty;
+        public string EntregaCiudad { get; set; } = string.Empty;
+        public string EntregaCodigoPostal { get; set; } = string.Empty;
+        public string DireccionEnvio { get; set; } = string.Empty;
         public int ItemsCount { get; set; }
     }
 

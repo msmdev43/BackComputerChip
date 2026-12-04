@@ -109,7 +109,8 @@ namespace computerChip.Mappings
                 // Imágenes → List<string> (solo URLs, ordenadas)
                 .ForMember(d => d.Imagenes,
                     o => o.MapFrom(s => s.ProductosImagenes
-                        .OrderBy(pi => pi.orden)))
+                        .OrderBy(pi => pi.orden)
+                        .Select(pi => pi.Imagenes.url)))
                 // Especificaciones → List<ProductoEspecificacionResponse>
                 .ForMember(d => d.Especificaciones,
                     o => o.MapFrom(s => s.ProductosEspecificaciones.Select(pe => pe.Especificaciones)))
@@ -215,10 +216,59 @@ namespace computerChip.Mappings
             CreateMap<MetodoPagoCreateRequest, MetodoPago>();
             CreateMap<MetodoPagoUpdateRequest, MetodoPago>();
 
-            CreateMap<Pedidos, PedidoResponse>();
-            CreateMap<Pedidos, PedidoListResponse>();
+            CreateMap<ItemPedido, PedidoItemResponse>()
+                .ForMember(d => d.ProductoId,
+                    o => o.MapFrom(s => s.ItemPedidoProductos
+                        .Select(ip => ip.productoId).FirstOrDefault()))
+                .ForMember(d => d.ProductoNombre,
+                    o => o.MapFrom(s => s.nombreProducto))
+                .ForMember(d => d.ProductoImagen,
+                    o => o.MapFrom(s => s.ItemPedidoProductos
+                        .SelectMany(ip => ip.Productos.ProductosImagenes
+                            .OrderBy(pi => pi.orden)
+                            .Select(pi => pi.Imagenes.url))
+                        .FirstOrDefault()))
+                .ForMember(d => d.Cantidad, o => o.MapFrom(s => s.cantidad))
+                .ForMember(d => d.PrecioUnitario, o => o.MapFrom(s => s.precioUnitario))
+                .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.subtotal));
+
+            CreateMap<Pedidos, PedidoResponse>()
+                .ForMember(d => d.Numero, o => o.MapFrom(s => $"CC-{s.id:D6}"))
+                .ForMember(d => d.EstadoPago, o => o.MapFrom(s => s.estadoPago))
+                .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.subtotal))
+                .ForMember(d => d.Envio, o => o.MapFrom(s => s.envio))
+                .ForMember(d => d.CompradorNombre, o => o.MapFrom(s => s.compradorNombre))
+                .ForMember(d => d.CompradorEmail, o => o.MapFrom(s => s.compradorEmail))
+                .ForMember(d => d.CompradorTelefono, o => o.MapFrom(s => s.compradorTelefono))
+                .ForMember(d => d.EntregaTipo, o => o.MapFrom(s => s.entregaTipo))
+                .ForMember(d => d.EntregaProvincia, o => o.MapFrom(s => s.entregaProvincia))
+                .ForMember(d => d.EntregaCiudad, o => o.MapFrom(s => s.entregaCiudad))
+                .ForMember(d => d.EntregaCodigoPostal, o => o.MapFrom(s => s.entregaCodigoPostal))
+                .ForMember(d => d.DireccionEnvio, o => o.MapFrom(s => s.entregaDireccion))
+                .ForMember(d => d.Observaciones, o => o.MapFrom(s => s.observaciones))
+                .ForMember(d => d.MetodoPago, o => o.MapFrom(s => s.MetodoPago == null ? string.Empty : s.MetodoPago.tipo))
+                .ForMember(d => d.ZonaEnvio, o => o.MapFrom(s => s.ZonaEnvio == null ? string.Empty : $"{s.ZonaEnvio.ciudad}, {s.ZonaEnvio.provincia}"))
+                .ForMember(d => d.Items, o => o.MapFrom(s => s.Items))
+                .ForMember(d => d.Usuario, o => o.MapFrom(s => s.Usuarios))
+                .ForMember(d => d.Oferta, o => o.MapFrom(s => s.Ofertas));
+
+            CreateMap<Pedidos, PedidoListResponse>()
+                .ForMember(d => d.Numero, o => o.MapFrom(s => $"CC-{s.id:D6}"))
+                .ForMember(d => d.EstadoPago, o => o.MapFrom(s => s.estadoPago))
+                .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.subtotal))
+                .ForMember(d => d.Envio, o => o.MapFrom(s => s.envio))
+                .ForMember(d => d.CompradorNombre, o => o.MapFrom(s => s.compradorNombre))
+                .ForMember(d => d.CompradorEmail, o => o.MapFrom(s => s.compradorEmail))
+                .ForMember(d => d.CompradorTelefono, o => o.MapFrom(s => s.compradorTelefono))
+                .ForMember(d => d.EntregaTipo, o => o.MapFrom(s => s.entregaTipo))
+                .ForMember(d => d.EntregaProvincia, o => o.MapFrom(s => s.entregaProvincia))
+                .ForMember(d => d.EntregaCiudad, o => o.MapFrom(s => s.entregaCiudad))
+                .ForMember(d => d.EntregaCodigoPostal, o => o.MapFrom(s => s.entregaCodigoPostal))
+                .ForMember(d => d.DireccionEnvio, o => o.MapFrom(s => s.entregaDireccion))
+                .ForMember(d => d.UsuarioNombre, o => o.MapFrom(s => s.compradorNombre))
+                .ForMember(d => d.ItemsCount, o => o.MapFrom(s => s.Items.Count));
+
             CreateMap<Pedidos, PedidoStatsResponse>();
-            CreateMap<Pedidos, PedidoItemResponse>();
 
             CreateMap<Carrito, CarritoResponse>();
 

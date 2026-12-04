@@ -25,6 +25,8 @@ namespace computerChip.Repositories.Implementations
                     .ThenInclude(cp => cp.Categorias)   // 👈 esto faltaba
                 .Include(p => p.ProductosMarcas)
                     .ThenInclude(mp => mp.Marcas)       // 👈 y esto también
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.CategoriasProductos.Any(cp => cp.categoriaId == categoriaId)
                             && p.deletedAt == null)
                 .OrderBy(p => p.nombre)
@@ -38,6 +40,8 @@ namespace computerChip.Repositories.Implementations
                     .ThenInclude(cp => cp.Categorias)
                 .Include(p => p.ProductosMarcas)
                     .ThenInclude(mp => mp.Marcas)
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.ProductosMarcas.Any(mp => mp.marcaId == marcaId)
                             && p.deletedAt == null)
                 .OrderBy(p => p.nombre)
@@ -57,6 +61,8 @@ namespace computerChip.Repositories.Implementations
         public async Task<IEnumerable<Productos>> GetByPrecioRangeAsync(decimal min, decimal max)
         {
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.precio >= min && p.precio <= max && p.deletedAt == null)
                 .OrderBy(p => p.precio)
                 .ToListAsync();
@@ -65,6 +71,8 @@ namespace computerChip.Repositories.Implementations
         public async Task<IEnumerable<Productos>> GetOnSaleAsync()
         {
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.precioOferta.HasValue && p.precioOferta < p.precio && p.deletedAt == null)
                 .OrderBy(p => p.precioOferta)
                 .ToListAsync();
@@ -73,6 +81,8 @@ namespace computerChip.Repositories.Implementations
         public async Task<IEnumerable<Productos>> GetInStockAsync()
         {
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.stock && p.deletedAt == null)
                 .OrderBy(p => p.nombre)
                 .ToListAsync();
@@ -81,6 +91,8 @@ namespace computerChip.Repositories.Implementations
         public async Task<IEnumerable<Productos>> GetOutOfStockAsync()
         {
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => !p.stock && p.deletedAt == null)
                 .OrderBy(p => p.nombre)
                 .ToListAsync();
@@ -116,6 +128,8 @@ namespace computerChip.Repositories.Implementations
         {
             var since = DateTime.Now.AddDays(-days);
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => p.createdAt >= since && p.deletedAt == null)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
@@ -125,8 +139,10 @@ namespace computerChip.Repositories.Implementations
         {
             if (string.IsNullOrWhiteSpace(searchTerm))
 
-            searchTerm = searchTerm.ToLower();
+                searchTerm = searchTerm.ToLower();
             return await _context.Productos
+                .Include(p => p.ProductosImagenes)
+                    .ThenInclude(pi => pi.Imagenes)
                 .Where(p => (p.nombre.ToLower().Contains(searchTerm) ||
                             (p.codigoSerie != null && p.codigoSerie.ToLower().Contains(searchTerm)))
                             && p.deletedAt == null)

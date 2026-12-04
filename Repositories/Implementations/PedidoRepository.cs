@@ -26,41 +26,38 @@ namespace computerChip.Repositories.Implementations
 
         public async Task<IEnumerable<Pedidos>> GetByUsuarioAsync(int usuarioId)
         {
-            return await _context.Pedidos
-                .Include(p => p.Items)
-                    .ThenInclude(i => i.ItemPedidoProductos)
-                        .ThenInclude(ip => ip.Productos)
-                            .ThenInclude(pr => pr.ProductosImagenes)
+            var pedidos = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.MetodoPago)
                 .Include(p => p.ZonaEnvio)
                 .Where(p => p.UsuarioId == usuarioId)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
+
+            return CombinarItems(pedidos);
         }
 
         public async Task<IEnumerable<Pedidos>> GetByEstadoAsync(EstadoPedido estado)
         {
-            return await _context.Pedidos
+            var pedidos = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.Usuarios)
                 .Include(p => p.MetodoPago)
                 .Where(p => p.estado == estado)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
+
+            return CombinarItems(pedidos);
         }
 
         public async Task<Pedidos?> GetWithFullDetailsAsync(int pedidoId)
         {
-            return await _context.Pedidos
+            var pedido = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.Usuarios)
                 .Include(p => p.MetodoPago)
                 .Include(p => p.ZonaEnvio)
                 .Include(p => p.Ofertas)
-                .Include(p => p.Items)
-                    .ThenInclude(i => i.ItemPedidoProductos)
-                        .ThenInclude(ip => ip.Productos)
-                            .ThenInclude(pr => pr.ProductosImagenes)
-                                .ThenInclude(pi => pi.Imagenes)
                 .FirstOrDefaultAsync(p => p.id == pedidoId);
+
+            return pedido == null ? null : CombinarItems(pedido);
         }
 
         public async Task<IEnumerable<Pedidos>> GetPendingPedidosAsync()
@@ -71,11 +68,13 @@ namespace computerChip.Repositories.Implementations
         public async Task<IEnumerable<Pedidos>> GetRecentPedidosAsync(int days)
         {
             var since = DateTime.Now.AddDays(-days);
-            return await _context.Pedidos
+            var pedidos = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.Usuarios)
                 .Where(p => p.createdAt >= since)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
+
+            return CombinarItems(pedidos);
         }
 
         public async Task<decimal> GetTotalVentasAsync()
@@ -107,6 +106,22 @@ namespace computerChip.Repositories.Implementations
             {
                 var pedido = await _context.Pedidos.FindAsync(pedidoId);
                 if (pedido == null)
+                    return false;
+
+                if (pedido.estado == nuevoEstado)
+                    return true;
+
+                var transicionPermitida = pedido.estado switch
+                {
+                    EstadoPedido.PENDIENTE =>
+                        nuevoEstado == EstadoPedido.CONFIRMADO || nuevoEstado == EstadoPedido.CANCELADO,
+                    EstadoPedido.CONFIRMADO =>
+                        nuevoEstado == EstadoPedido.ENVIADO || nuevoEstado == EstadoPedido.CANCELADO,
+                    EstadoPedido.ENVIADO => nuevoEstado == EstadoPedido.ENTREGADO,
+                    _ => false
+                };
+
+                if (!transicionPermitida)
                     return false;
 
                 pedido.estado = nuevoEstado;
@@ -169,25 +184,26 @@ namespace computerChip.Repositories.Implementations
 
         public async Task<IEnumerable<Pedidos>> GetAllWithDetailsAsync()
         {
-            return await _context.Pedidos
+            var pedidos = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.Usuarios)
                 .Include(p => p.MetodoPago)
                 .Include(p => p.ZonaEnvio)
-                .Include(p => p.Items)
-                    .ThenInclude(i => i.ItemPedidoProductos)
-                        .ThenInclude(ip => ip.Productos)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
+
+            return CombinarItems(pedidos);
         }
 
         public async Task<IEnumerable<Pedidos>> GetPedidosByDateRangeAsync(DateTime desde, DateTime hasta)
         {
-            return await _context.Pedidos
+            var pedidos = await IncluirItemsDeAmbasRelaciones(_context.Pedidos)
                 .Include(p => p.Usuarios)
                 .Include(p => p.MetodoPago)
                 .Where(p => p.createdAt >= desde && p.createdAt <= hasta)
                 .OrderByDescending(p => p.createdAt)
                 .ToListAsync();
+
+            return CombinarItems(pedidos);
         }
 
         public async Task<decimal> GetPromedioVentaAsync()
@@ -222,15 +238,10 @@ namespace computerChip.Repositories.Implementations
 
         public async Task<IEnumerable<Pedidos>> GetFilteredAsync(PedidoFilterRequest filter)
         {
-            var query = _context.Pedidos
-        .Include(p => p.Usuarios)
-        .Include(p => p.MetodoPago)
-        .Include(p => p.ZonaEnvio)
-        .Include(p => p.Items)
-            .ThenInclude(i => i.ItemPedidoProductos)
-                .ThenInclude(ip => ip.Productos)
-                    .ThenInclude(pr => pr.ProductosImagenes)
-        .AsQueryable();
+            IQueryable<Pedidos> query = IncluirItemsDeAmbasRelaciones(_context.Pedidos)
+                .Include(p => p.Usuarios)
+                .Include(p => p.MetodoPago)
+                .Include(p => p.ZonaEnvio);
 
 
             if (!string.IsNullOrEmpty(filter.Estado) && Enum.TryParse<EstadoPedido>(filter.Estado, true, out var estado))
@@ -268,7 +279,54 @@ namespace computerChip.Repositories.Implementations
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize);
 
-            return await query.ToListAsync();
+            var pedidos = await query.ToListAsync();
+            return CombinarItems(pedidos);
+        }
+
+        // El sistema tiene dos relaciones históricas para los ítems:
+        // - Pedidos.Items mediante FK shadow Pedidosid (pedidos legacy).
+        // - Pedidos.PedidosItemPedido mediante tabla intermedia (checkout nuevo).
+        // Unificamos ambas lecturas en Items para que el DTO no dependa del origen.
+        private static Pedidos CombinarItems(Pedidos pedido)
+        {
+            var itemsRelacionados = pedido.PedidosItemPedido?
+                .Where(relacion => relacion.ItemPedido != null)
+                .Select(relacion => relacion.ItemPedido)
+                ?? Enumerable.Empty<ItemPedido>();
+
+            pedido.Items = pedido.Items
+                .Concat(itemsRelacionados)
+                .GroupBy(item => item.id)
+                .Select(grupo => grupo.First())
+                .ToList();
+
+            return pedido;
+        }
+
+        private static List<Pedidos> CombinarItems(List<Pedidos> pedidos)
+        {
+            foreach (var pedido in pedidos)
+                CombinarItems(pedido);
+
+            return pedidos;
+        }
+
+        private static IQueryable<Pedidos> IncluirItemsDeAmbasRelaciones(IQueryable<Pedidos> query)
+        {
+            return query
+                .AsNoTracking()
+                .Include(p => p.Items)
+                    .ThenInclude(i => i.ItemPedidoProductos)
+                        .ThenInclude(ip => ip.Productos)
+                            .ThenInclude(pr => pr.ProductosImagenes)
+                                .ThenInclude(pi => pi.Imagenes)
+                .Include(p => p.PedidosItemPedido)
+                    .ThenInclude(relacion => relacion.ItemPedido)
+                        .ThenInclude(i => i.ItemPedidoProductos)
+                            .ThenInclude(ip => ip.Productos)
+                                .ThenInclude(pr => pr.ProductosImagenes)
+                                    .ThenInclude(pi => pi.Imagenes)
+                .AsSplitQuery();
         }
     }
 }
