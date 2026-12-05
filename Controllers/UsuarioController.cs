@@ -152,6 +152,7 @@ namespace computerChip.Controllers
         // DELETE: api/usuario/{id}
         // Soft delete
         // ============================================
+
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         
@@ -162,6 +163,40 @@ namespace computerChip.Controllers
                 return NotFound(new { Error = "Usuario no encontrado o ya eliminado" });
 
             return NoContent();
+        }
+
+
+        // ============================================
+        // POST: api/usuario/favoritos/toggle/{productoId}
+        // ============================================
+        [HttpPost("favoritos/toggle/{productoId}")]
+        public async Task<IActionResult> ToggleFavorito(int productoId)
+        {
+            // ESTO EVITA QUE EL SERVIDOR EXPLOTE (ERROR 500)
+            if (User.Identity == null || !User.Identity.IsAuthenticated)
+                return Unauthorized(new { message = "Debes iniciar sesión." });
+
+            var usuarioId = User.GetUserId();
+            var isFavorito = await _usuarioService.ToggleFavoritoAsync(usuarioId, productoId);
+
+            return Ok(new
+            {
+                message = isFavorito ? "Agregado a favoritos" : "Eliminado de favoritos",
+                isFavorito = isFavorito
+            });
+        }
+
+        // ============================================
+        // POST: api/usuario/favoritos/check/{productoId}
+        // ============================================
+        [HttpGet("favoritos/check/{productoId}")]
+        public async Task<IActionResult> CheckFavorito(int productoId)
+        {
+            var usuarioId = User.GetUserId();
+            if (usuarioId == 0) return Unauthorized();
+
+            var isFavorito = await _usuarioService.EsFavoritoAsync(usuarioId, productoId);
+            return Ok(new { isFavorito });
         }
     }
 }

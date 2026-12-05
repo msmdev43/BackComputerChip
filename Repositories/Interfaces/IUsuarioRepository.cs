@@ -19,5 +19,7 @@ namespace computerChip.Repositories.Interfaces
         Task<bool> UpdateUserDataAsync(int id, string nombreCompleto, string celular);
         Task<bool> SoftDeleteAsync(int id);
         Task<bool> RestoreAsync(int id);
+        Task<bool> ToggleFavoritoAsync(int usuarioId, int productoId);
+        Task<bool> EsFavoritoAsync(int usuarioId, int productoId);
     }
 }

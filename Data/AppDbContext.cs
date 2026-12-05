@@ -55,6 +55,7 @@ namespace computerChip.Data
         public DbSet<ProductosEspecificaciones> ProductosEspecificaciones { get; set; }
         public DbSet<PedidosItemPedido> PedidosItemPedido { get; set; }
         public DbSet<ItemPedidoProductos> ItemPedidoProductos { get; set; }
+        public DbSet<UsuarioFavoritos> UsuarioFavoritos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

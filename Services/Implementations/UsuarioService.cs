@@ -1,9 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using computerChip.Models;
+﻿using computerChip.Models;
+using computerChip.Models.TablasIntermedias;
 using computerChip.Repositories.Interfaces;
 using computerChip.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace computerChip.Services.Implementations
 {
@@ -201,6 +203,18 @@ namespace computerChip.Services.Implementations
             {
                 return false;
             }
+        }
+
+        // Método para alternar el favorito
+        public async Task<bool> ToggleFavoritoAsync(int usuarioId, int productoId)
+        {
+            return await _usuarioRepository.ToggleFavoritoAsync(usuarioId, productoId);
+        }
+
+        // Método para saber si un producto específico es favorito de un usuario
+        public async Task<bool> EsFavoritoAsync(int usuarioId, int productoId)
+        {
+            return await _usuarioRepository.EsFavoritoAsync(usuarioId, productoId);
         }
 
         // ============================================

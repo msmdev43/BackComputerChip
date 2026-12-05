@@ -1205,6 +1205,27 @@ namespace computerChip.Migrations
                     b.ToTable("productos_has_preguntas");
                 });
 
+            modelBuilder.Entity("computerChip.Models.TablasIntermedias.UsuarioFavoritos", b =>
+                {
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int")
+                        .HasColumnName("producto_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("createdAt");
+
+                    b.HasKey("UsuarioId", "ProductoId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("usuario_has_favoritos");
+                });
+
             modelBuilder.Entity("computerChip.Models.Usuarios", b =>
                 {
                     b.Property<int>("id")
@@ -1647,6 +1668,25 @@ namespace computerChip.Migrations
                     b.Navigation("Productos");
                 });
 
+            modelBuilder.Entity("computerChip.Models.TablasIntermedias.UsuarioFavoritos", b =>
+                {
+                    b.HasOne("computerChip.Models.Productos", "Producto")
+                        .WithMany("UsuarioFavoritos")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("computerChip.Models.Usuarios", "Usuario")
+                        .WithMany("favoritos")
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("computerChip.Models.Admin", b =>
                 {
                     b.Navigation("PushTokens");
@@ -1737,6 +1777,8 @@ namespace computerChip.Migrations
                     b.Navigation("ProductosOfertas");
 
                     b.Navigation("ProductosPreguntas");
+
+                    b.Navigation("UsuarioFavoritos");
                 });
 
             modelBuilder.Entity("computerChip.Models.Usuarios", b =>
@@ -1752,6 +1794,8 @@ namespace computerChip.Migrations
                     b.Navigation("PushTokens");
 
                     b.Navigation("SantanderTokens");
+
+                    b.Navigation("favoritos");
                 });
 
             modelBuilder.Entity("computerChip.Models.ZonaEnvio", b =>

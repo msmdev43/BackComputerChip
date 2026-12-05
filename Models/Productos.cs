@@ -55,6 +55,7 @@ namespace computerChip.Models
         public virtual ICollection<ProductosEspecificaciones> ProductosEspecificaciones { get; set; } = new List<ProductosEspecificaciones>();
         public virtual ICollection<CarritoProductos> CarritoProductos { get; set; } = new List<CarritoProductos>();
         public virtual ICollection<ItemPedidoProductos> ItemsPedidoProductos { get; set; } = new List<ItemPedidoProductos>();
+        public virtual ICollection<UsuarioFavoritos> UsuarioFavoritos { get; set; } = new List<UsuarioFavoritos>();
 
         // Relación con atributos (tabla intermedia con valor)
         public virtual ICollection<ProductosAtributos> ProductoAtributos { get; set; } = new List<ProductosAtributos>();

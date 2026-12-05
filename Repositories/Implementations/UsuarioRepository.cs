@@ -1,11 +1,12 @@
-﻿using System;
+﻿using computerChip.Data;
+using computerChip.Models;
+using computerChip.Models.TablasIntermedias;
+using computerChip.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using computerChip.Data;
-using computerChip.Models;
-using computerChip.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace computerChip.Repositories.Implementations
 {
@@ -190,6 +191,33 @@ namespace computerChip.Repositories.Implementations
             {
                 return false;
             }
+        }
+        public async Task<bool> ToggleFavoritoAsync(int usuarioId, int productoId)
+        {
+            var favoritoExistente = await _context.UsuarioFavoritos
+                .FirstOrDefaultAsync(f => f.UsuarioId == usuarioId && f.ProductoId == productoId);
+
+            if (favoritoExistente != null)
+            {
+                // Si ya existe, lo borramos (quitar de favoritos)
+                _context.UsuarioFavoritos.Remove(favoritoExistente);
+                await _context.SaveChangesAsync();
+                return false; // Devuelve false indicando que YA NO es favorito
+            }
+            else
+            {
+                // Si no existe, lo agregamos (agregar a favoritos)
+                var nuevoFavorito = new UsuarioFavoritos { UsuarioId = usuarioId, ProductoId = productoId };
+                _context.UsuarioFavoritos.Add(nuevoFavorito);
+                await _context.SaveChangesAsync();
+                return true; // Devuelve true indicando que AHORA ES favorito
+            }
+        }
+
+        public async Task<bool> EsFavoritoAsync(int usuarioId, int productoId)
+        {
+            return await _context.UsuarioFavoritos
+                .AnyAsync(f => f.UsuarioId == usuarioId && f.ProductoId == productoId);
         }
     }
 }

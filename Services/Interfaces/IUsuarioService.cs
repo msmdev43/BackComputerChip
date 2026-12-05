@@ -29,6 +29,8 @@ namespace computerChip.Services.Interfaces
         Task<bool> SoftDeleteUserAsync(int id);
         Task<bool> RestoreUserAsync(int id);
         Task<bool> DeleteUserPermanentlyAsync(int id);
+        Task<bool> ToggleFavoritoAsync(int usuarioId, int productoId);
+        Task<bool> EsFavoritoAsync(int usuarioId, int productoId);
 
         // ============================================
         // OPERACIONES DE AUTENTICACIÓN
