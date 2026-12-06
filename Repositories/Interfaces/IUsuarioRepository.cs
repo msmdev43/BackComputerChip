@@ -21,5 +21,6 @@ namespace computerChip.Repositories.Interfaces
         Task<bool> RestoreAsync(int id);
         Task<bool> ToggleFavoritoAsync(int usuarioId, int productoId);
         Task<bool> EsFavoritoAsync(int usuarioId, int productoId);
+        Task<IEnumerable<Productos>> GetFavoritosAsync(int usuarioId);
     }
 }

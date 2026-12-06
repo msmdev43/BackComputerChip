@@ -18,6 +18,7 @@ namespace computerChip.Services.Interfaces
         Task<IEnumerable<Usuarios>> GetRecentUsersAsync(int days);
         Task<int> GetTotalActiveUsersAsync();
         Task<bool> ExistsByEmailAsync(string email);
+        Task<IEnumerable<Productos>> GetFavoritosAsync(int usuarioId);
 
         // ============================================
         // OPERACIONES DE MODIFICACIÓN

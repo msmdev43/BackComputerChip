@@ -198,5 +198,18 @@ namespace computerChip.Controllers
             var isFavorito = await _usuarioService.EsFavoritoAsync(usuarioId, productoId);
             return Ok(new { isFavorito });
         }
+        // ============================================
+        // GET: api/usuario/favoritos
+        // ============================================
+        [HttpGet("favoritos")]
+        public async Task<IActionResult> GetFavoritos()
+        {
+            if (User.Identity == null || !User.Identity.IsAuthenticated)
+                return Unauthorized(new { message = "Debes iniciar sesión." });
+
+            var usuarioId = User.GetUserId();
+            var favoritos = await _usuarioService.GetFavoritosAsync(usuarioId);
+            return Ok(favoritos);
+        }
     }
 }

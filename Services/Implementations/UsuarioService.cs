@@ -73,6 +73,10 @@ namespace computerChip.Services.Implementations
         {
             return await _usuarioRepository.ExistsByEmailAsync(email);
         }
+        public async Task<IEnumerable<Productos>> GetFavoritosAsync(int usuarioId)
+        {
+            return await _usuarioRepository.GetFavoritosAsync(usuarioId);
+        }
 
         // ============================================
         // OPERACIONES DE MODIFICACIÓN

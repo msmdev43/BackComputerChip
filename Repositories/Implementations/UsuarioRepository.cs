@@ -199,18 +199,16 @@ namespace computerChip.Repositories.Implementations
 
             if (favoritoExistente != null)
             {
-                // Si ya existe, lo borramos (quitar de favoritos)
                 _context.UsuarioFavoritos.Remove(favoritoExistente);
                 await _context.SaveChangesAsync();
-                return false; // Devuelve false indicando que YA NO es favorito
+                return false;
             }
             else
             {
-                // Si no existe, lo agregamos (agregar a favoritos)
                 var nuevoFavorito = new UsuarioFavoritos { UsuarioId = usuarioId, ProductoId = productoId };
                 _context.UsuarioFavoritos.Add(nuevoFavorito);
                 await _context.SaveChangesAsync();
-                return true; // Devuelve true indicando que AHORA ES favorito
+                return true; 
             }
         }
 
@@ -218,6 +216,16 @@ namespace computerChip.Repositories.Implementations
         {
             return await _context.UsuarioFavoritos
                 .AnyAsync(f => f.UsuarioId == usuarioId && f.ProductoId == productoId);
+        }
+
+        public async Task<IEnumerable<Productos>> GetFavoritosAsync(int usuarioId)
+        {
+            return await _context.Productos
+                .Where(p => p.UsuarioFavoritos.Any(uf => uf.UsuarioId == usuarioId))
+                .Include(p => p.ProductosImagenes)
+                .Include(p => p.ProductosMarcas)
+                .AsNoTracking()
+                .ToListAsync();
         }
     }
 }
