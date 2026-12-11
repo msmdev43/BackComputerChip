@@ -9,6 +9,7 @@
         public decimal PrecioFinal => PrecioOferta ?? Precio;
         public bool Stock { get; set; }
         public string StockText => Stock ? "Disponible" : "No disponible";
+        public bool SoloOnline { get; set; }
         public string? ImagenPrincipal { get; set; }
         public bool IsOnSale => PrecioOferta.HasValue && PrecioOferta < Precio;
         public string? CategoriaPrincipal { get; set; }

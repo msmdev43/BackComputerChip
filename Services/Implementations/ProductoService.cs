@@ -156,6 +156,8 @@ namespace computerChip.Services.Implementations
                 existing.garantia = producto.garantia;
                 existing.stock = producto.stock;
                 existing.envioGratis = producto.envioGratis;
+                existing.consumoWatts = producto.consumoWatts;
+                existing.soloOnline = producto.soloOnline;
                 existing.codigoSerie = producto.codigoSerie;
                 existing.updatedAt = DateTime.Now;
 

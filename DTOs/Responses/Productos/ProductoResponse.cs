@@ -10,6 +10,8 @@
         public bool Stock { get; set; } 
         public string StockText => Stock ? "Disponible" : "No disponible";
         public bool EnvioGratis { get; set; }
+        public int? ConsumoWatts { get; set; }
+        public bool SoloOnline { get; set; }
         public string? CodigoSerie { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<ProductoCategoriaResponse> Categorias { get; set; } = new();

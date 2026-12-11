@@ -41,6 +41,8 @@ namespace computerChip.Controllers
                 producto.nombre,
                 producto.precio,
                 producto.stock,
+                producto.consumoWatts,
+                producto.soloOnline,
                 producto.codigoSerie,
                 producto.deletedAt,
                 categorias = producto.CategoriasProductos.Select(relacion => new

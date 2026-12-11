@@ -805,6 +805,10 @@ namespace computerChip.Migrations
                         .HasColumnType("varchar(85)")
                         .HasColumnName("codigoSerie");
 
+                    b.Property<int?>("consumoWatts")
+                        .HasColumnType("int")
+                        .HasColumnName("consumoWatts");
+
                     b.Property<DateTime>("createdAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
@@ -840,6 +844,12 @@ namespace computerChip.Migrations
                     b.Property<decimal?>("precioOferta")
                         .HasColumnType("decimal(10,2)")
                         .HasColumnName("precio_oferta");
+
+                    b.Property<sbyte>("soloOnline")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint")
+                        .HasDefaultValue((sbyte)0)
+                        .HasColumnName("soloOnline");
 
                     b.Property<sbyte>("stock")
                         .ValueGeneratedOnAdd()

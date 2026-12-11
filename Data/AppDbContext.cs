@@ -264,6 +264,15 @@ namespace computerChip.Data
                     .HasColumnType("tinyint")
                     .HasDefaultValue(1);
 
+                entity.Property(e => e.consumoWatts)
+                    .HasColumnType("int")
+                    .IsRequired(false);
+
+                entity.Property(e => e.soloOnline)
+                    .HasColumnType("tinyint")
+                    .HasDefaultValue(false)
+                    .IsRequired();
+
                 entity.Property(e => e.codigoSerie)
                     .HasColumnType("varchar(85)")
                     .HasMaxLength(85)

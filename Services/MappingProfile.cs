@@ -119,7 +119,11 @@ namespace computerChip.Mappings
                     o => o.MapFrom(s => s.ProductoAtributos))
                 // EnvioGratis: bool
                 .ForMember(d => d.EnvioGratis,
-                    o => o.MapFrom(s => s.envioGratis));
+                    o => o.MapFrom(s => s.envioGratis))
+                .ForMember(d => d.ConsumoWatts,
+                    o => o.MapFrom(s => s.consumoWatts))
+                .ForMember(d => d.SoloOnline,
+                    o => o.MapFrom(s => s.soloOnline));
 
             CreateMap<ProductosAtributos, AsignacionAtributoResponse>()
                 .ForMember(d => d.ProductoId, o => o.MapFrom(s => s.productoId))

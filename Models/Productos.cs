@@ -31,10 +31,17 @@ namespace computerChip.Models
 
         [Column("envioGratis")]
         public bool envioGratis { get; set; }
+            
+        [Column("consumoWatts")]
+        public int? consumoWatts { get; set; }
+
+        [Column("soloOnline")]
+        public bool soloOnline { get; set; } = false;
 
         [Column("codigoSerie")]
         [MaxLength(85)]
-        public string? codigoSerie { get; set; }
+        public string? codigoSerie { get; set; }        
+
         [Column("createdAt")]
         public DateTime createdAt { get; set; }
 

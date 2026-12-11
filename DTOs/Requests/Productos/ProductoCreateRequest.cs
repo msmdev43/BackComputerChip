@@ -10,6 +10,8 @@ namespace computerChip.DTOs.Requests.Productos
         public string Garantia { get; set; } = string.Empty;
         public bool Stock { get; set; }  // ✅ true = disponible, false = no disponible
         public int EnvioGratis { get; set; } // 0 = no, 1 = sí
+        public int? ConsumoWatts { get; set; }
+        public bool SoloOnline { get; set; } = false;
         public string? CodigoSerie { get; set; }
         public List<int> CategoriaIds { get; set; } = new();
         public List<int> MarcaIds { get; set; } = new();
@@ -30,5 +32,25 @@ namespace computerChip.DTOs.Requests.Productos
     {
         public int AtributoId { get; set; }
         public string Valor { get; set; } = string.Empty;
+    }
+    
+    public class ProductoStockRequest
+    {
+        public bool Stock { get; set; }  // ✅ true = disponible, false = no disponible
+    }
+
+    public class ProductoSearchRequest
+    {
+        public string? SearchTerm { get; set; }
+        public int? CategoriaId { get; set; }
+        public int? MarcaId { get; set; }
+        public decimal? PrecioMin { get; set; }
+        public decimal? PrecioMax { get; set; }
+        public bool? InStock { get; set; }  // ✅ true = solo disponibles, false = solo no disponibles
+        public bool? OnSale { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 20;
+        public string? OrderBy { get; set; }
+        public bool OrderDescending { get; set; } = false;
     }
 }
