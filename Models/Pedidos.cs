@@ -41,6 +41,27 @@ namespace computerChip.Models
         public EstadoPedido estado { get; set; } =
             EstadoPedido.PENDIENTE;
 
+        [Column("pago_referencia"), MaxLength(48)]
+        public string? PagoReferencia { get; set; }
+
+        [Column("pago_id"), MaxLength(32)]
+        public string? PagoId { get; set; }
+
+        [Column("pago_expira_utc", TypeName = "datetime(6)")]
+        public DateTime? PagoExpiraUtc { get; set; }
+
+        [Column("pago_url"), MaxLength(2048)]
+        public string? PagoUrl { get; set; }
+
+        [Column("pago_revision"), MaxLength(32), ConcurrencyCheck]
+        public string? PagoRevision { get; set; }
+
+        [Column("solicitud_cancelacion"), MaxLength(32)]
+        public string? SolicitudCancelacion { get; set; }
+
+        [Column("seguimiento"), MaxLength(180)]
+        public string? Seguimiento { get; set; }
+
         [Column("estado_pago")]
         [MaxLength(30)]
         public string estadoPago { get; set; } = "NO_SOLICITADO";

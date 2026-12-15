@@ -100,7 +100,7 @@ namespace computerChip.Services.Implementations
             return zonaEnvio;
         }
 
-        public async Task<bool> UpdateZonaEnvioAsync(int id, string ciudad, string provincia, string pais, decimal costo, string codigoPostal)
+        public async Task<bool> UpdateZonaEnvioAsync(int id, string? ciudad, string? provincia, string? pais, decimal costo, string? codigoPostal)
         {
             try
             {

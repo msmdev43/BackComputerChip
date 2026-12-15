@@ -11,11 +11,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class PushTokenRepository : GenericRepository<PushToken>, IPushTokenRepository
     {
-        private readonly AppDbContext _context;
 
         public PushTokenRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<PushToken>> GetByUsuarioAsync(int usuarioId)

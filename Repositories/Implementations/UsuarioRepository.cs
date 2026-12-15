@@ -12,11 +12,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class UsuarioRepository : GenericRepository<Usuarios>, IUsuarioRepository
     {
-        private readonly AppDbContext _context;
 
         public UsuarioRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<Usuarios?> GetByEmailAsync(string email)

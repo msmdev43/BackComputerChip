@@ -110,7 +110,7 @@ namespace computerChip.Controllers
         public async Task<IActionResult> Confirmar(int id)
         {
             var result = await _pedidoService.ConfirmPedidoAsync(id);
-            if (!result) return NotFound();
+            if (!result) return Conflict(new { error = "Revisá el estado, el pago y las solicitudes del pedido. Actualizá la lista." });
             var pedido = await _pedidoService.GetWithFullDetailsAsync(id);
             return Ok(_mapper.Map<PedidoResponse>(pedido));
         }
@@ -120,7 +120,7 @@ namespace computerChip.Controllers
         public async Task<IActionResult> Enviar(int id)
         {
             var result = await _pedidoService.EnviarPedidoAsync(id);
-            if (!result) return NotFound();
+            if (!result) return Conflict(new { error = "Revisá el estado, el pago y las solicitudes del pedido. Actualizá la lista." });
             var pedido = await _pedidoService.GetWithFullDetailsAsync(id);
             return Ok(_mapper.Map<PedidoResponse>(pedido));
         }
@@ -130,7 +130,7 @@ namespace computerChip.Controllers
         public async Task<IActionResult> Entregar(int id)
         {
             var result = await _pedidoService.EntregarPedidoAsync(id);
-            if (!result) return NotFound();
+            if (!result) return Conflict(new { error = "Revisá el estado, el pago y las solicitudes del pedido. Actualizá la lista." });
             var pedido = await _pedidoService.GetWithFullDetailsAsync(id);
             return Ok(_mapper.Map<PedidoResponse>(pedido));
         }
@@ -142,11 +142,6 @@ namespace computerChip.Controllers
             if (pedido == null) return NotFound();
             var esAdmin = User.IsInRole("Admin");
             if (!esAdmin && pedido.UsuarioId != User.GetUserId()) return Forbid();
-
-            // Un cliente solo puede cancelar mientras el pedido está pendiente.
-            // El administrador puede cancelar pedidos pendientes o confirmados.
-            if (!esAdmin && pedido.estado != EstadoPedido.PENDIENTE)
-                return Conflict(new { error = "Solo podés cancelar un pedido pendiente." });
 
             if (pedido.estado != EstadoPedido.PENDIENTE &&
                 pedido.estado != EstadoPedido.CONFIRMADO)

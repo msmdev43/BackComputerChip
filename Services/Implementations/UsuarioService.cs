@@ -85,7 +85,7 @@ namespace computerChip.Services.Implementations
         public async Task<Usuarios> CreateUserAsync(Usuarios usuario, string? password = null)
         {
             // Validar que el email no exista
-            if (await _usuarioRepository.ExistsByEmailAsync(usuario.email))
+            if (usuario.email != null && await _usuarioRepository.ExistsByEmailAsync(usuario.email))
                 throw new InvalidOperationException("El email ya está registrado");
 
             // Hashear password si se proporciona
@@ -265,17 +265,17 @@ namespace computerChip.Services.Implementations
             }
         }
 
-        public async Task<bool> SendPasswordResetEmailAsync(string email)
+        public Task<bool> SendPasswordResetEmailAsync(string email)
         {
             // Implementar envío de email con token de reseteo
             // Este método sería llamado desde un servicio de email
-            throw new NotImplementedException("Implementar envío de email para reset password");
+            return Task.FromException<bool>(new NotImplementedException("Implementar envío de email para reset password"));
         }
 
-        public async Task<bool> ResetPasswordAsync(string token, string newPassword)
+        public Task<bool> ResetPasswordAsync(string token, string newPassword)
         {
             // Implementar reseteo de password con token
-            throw new NotImplementedException("Implementar reseteo de password con token");
+            return Task.FromException<bool>(new NotImplementedException("Implementar reseteo de password con token"));
         }
     }
 }

@@ -719,6 +719,41 @@ namespace computerChip.Migrations
                         .HasDefaultValue("PENDIENTE")
                         .HasColumnName("estado");
 
+                    b.Property<string>("PagoReferencia")
+                        .HasMaxLength(48)
+                        .HasColumnType("varchar(48)")
+                        .HasColumnName("pago_referencia");
+
+                    b.Property<string>("PagoId")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("pago_id");
+
+                    b.Property<DateTime?>("PagoExpiraUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("pago_expira_utc");
+
+                    b.Property<string>("PagoUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("pago_url");
+
+                    b.Property<string>("PagoRevision")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("pago_revision");
+
+                    b.Property<string>("SolicitudCancelacion")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("solicitud_cancelacion");
+
+                    b.Property<string>("Seguimiento")
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)")
+                        .HasColumnName("seguimiento");
+
                     b.Property<string>("estadoPago")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -808,6 +843,10 @@ namespace computerChip.Migrations
                     b.Property<int?>("consumoWatts")
                         .HasColumnType("int")
                         .HasColumnName("consumoWatts");
+
+                    b.Property<int?>("potenciaWatts")
+                        .HasColumnType("int")
+                        .HasColumnName("potenciaWatts");
 
                     b.Property<DateTime>("createdAt")
                         .ValueGeneratedOnAdd()

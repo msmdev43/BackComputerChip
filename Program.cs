@@ -46,8 +46,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
-var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings["SecretKey"];
 
 // ============================================
 // 🔥 AUTENTICACIÓN: JWT + GOOGLE
@@ -61,6 +59,8 @@ builder.Services.AddAuthentication(options =>
 {
     var jwtSettings = builder.Configuration.GetSection("JwtSettings");
     var secretKey = jwtSettings["SecretKey"];
+    if (string.IsNullOrWhiteSpace(secretKey))
+        throw new InvalidOperationException("Falta configurar JwtSettings:SecretKey.");
 
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -128,7 +128,8 @@ builder.Services.AddAuthorization();
 // CORS 🔥
 // ===============================
 
-var origenes = builder.Configuration.GetSection("origenesPermitidos").Get<string[]>();
+var origenes = builder.Configuration.GetSection("origenesPermitidos").Get<string[]>()
+    ?? Array.Empty<string>();
 
 builder.Services.AddCors(options =>
 {
@@ -192,6 +193,11 @@ builder.Services.AddScoped<IEspecificacionesService, EspecificacionesService>();
 
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<IItemPedidoService, ItemPedidoService>();
+builder.Services.AddHttpClient<MercadoPagoClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.mercadopago.com/");
+    client.Timeout = TimeSpan.FromSeconds(12);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IZonaEnvioService, ZonaEnvioService>();
 builder.Services.AddScoped<IOfertaService, OfertaService>();

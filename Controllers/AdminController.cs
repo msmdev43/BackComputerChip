@@ -52,14 +52,14 @@ namespace computerChip.Controllers
 
         [HttpGet("dashboard/stats")]
       
-        public async Task<IActionResult> GetDashboardStats()
+        public async Task<IActionResult> GetDashboardStats([FromServices] IPedidoService pedidos)
         {
             var stats = new DashboardStatsResponse
             {
                 // Pedidos
                 TotalPedidos = await _adminService.GetTotalPedidosAsync(),
                 PedidosHoy = await _adminService.GetPedidosHoyAsync(),
-                PedidosPendientes = 0, // Pendiente de implementar
+                PedidosPendientes = await pedidos.GetPedidosCountByEstadoAsync(computerChip.Models.Enum.EstadoPedido.PENDIENTE),
                 ProductosPedidos = await _adminService.GetCantidadPedidos(),
 
                 // Usuarios
@@ -74,11 +74,11 @@ namespace computerChip.Controllers
                 ProductosConCategoria = await _adminService.GetCantidadProductosPorCategoriaAsync(),
 
                 // Ventas
-                VentasTotales = 0, // Pendiente de implementar
-                VentasMes = 0, // Pendiente de implementar
-                VentasSemana = 0, // Pendiente de implementar
-                PromedioVenta = 0, // Pendiente de implementar
-                MaxVenta = 0, // Pendiente de implementar
+                VentasTotales = await pedidos.GetTotalVentasAsync(),
+                VentasMes = await pedidos.GetTotalVentasByPeriodoAsync(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Now),
+                VentasSemana = await pedidos.GetTotalVentasByPeriodoAsync(DateTime.Today.AddDays(-6), DateTime.Now),
+                PromedioVenta = await pedidos.GetPromedioVentaAsync(),
+                MaxVenta = await pedidos.GetMaxVentaAsync(),
 
                 // Ofertas
                 OfertasActivas = 0, // Pendiente de implementar

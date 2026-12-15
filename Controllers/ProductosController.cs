@@ -42,6 +42,7 @@ namespace computerChip.Controllers
                 producto.precio,
                 producto.stock,
                 producto.consumoWatts,
+                producto.potenciaWatts,
                 producto.soloOnline,
                 producto.codigoSerie,
                 producto.deletedAt,

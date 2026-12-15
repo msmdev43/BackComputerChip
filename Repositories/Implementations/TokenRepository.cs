@@ -9,11 +9,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class TokenRepository : GenericRepository<SantanderToken>, ITokenRepository
     {
-        private readonly AppDbContext _context;
 
         public TokenRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<SantanderToken?> GetByUsuarioAsync(int usuarioId)

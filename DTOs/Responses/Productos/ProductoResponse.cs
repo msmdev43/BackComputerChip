@@ -11,6 +11,7 @@
         public string StockText => Stock ? "Disponible" : "No disponible";
         public bool EnvioGratis { get; set; }
         public int? ConsumoWatts { get; set; }
+        public int? PotenciaWatts { get; set; }
         public bool SoloOnline { get; set; }
         public string? CodigoSerie { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -21,7 +22,9 @@
         public List<ProductoAtributoResponse> Atributos { get; set; } = new();
         public bool IsOnSale => PrecioOferta.HasValue && PrecioOferta < Precio;
         public decimal? Descuento => IsOnSale ? Precio - PrecioOferta : null;
-        public decimal? DescuentoPorcentaje => IsOnSale ? Math.Round(((Precio - PrecioOferta.Value) / Precio) * 100, 0) : null;
+        public decimal? DescuentoPorcentaje => Precio > 0 && PrecioOferta is decimal oferta && oferta < Precio
+            ? Math.Round(((Precio - oferta) / Precio) * 100, 0)
+            : null;
     }
 
     public class ProductoEspecificacionResponse
@@ -45,7 +48,7 @@
 
     public class ProductoMarcaResponse
     {
-        public string nombre { get; set; }
+        public string nombre { get; set; } = string.Empty;
     }
 
     public class ProductoMiniResponse

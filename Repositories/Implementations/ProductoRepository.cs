@@ -11,11 +11,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class ProductoRepository : GenericRepository<Productos>, IProductoRepository
     {
-        private readonly AppDbContext _context;
 
         public ProductoRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<Productos>> GetByCategoriaAsync(int categoriaId)

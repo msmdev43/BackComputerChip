@@ -12,7 +12,6 @@ namespace computerChip.Services.Implementations
     {
         private readonly IPushTokenRepository _pushTokenRepository;
         private readonly IUsuarioRepository _usuarioRepository;
-        private readonly IAdminService _adminService; // Asumiendo que existe
 
         public PushTokenService(
             IPushTokenRepository pushTokenRepository,

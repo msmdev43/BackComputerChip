@@ -11,11 +11,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class AdminRepository : GenericRepository<Admin>, IAdminRepository
     {
-        private readonly AppDbContext _context;
 
         public AdminRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<Admin?> GetByUsuarioAsync(string usuario)

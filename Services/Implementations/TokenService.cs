@@ -278,7 +278,10 @@ namespace computerChip.Services.Implementations
         }
 
         // ✅ MÉTODO AGREGADO: Obtener ID de usuario desde token
-        public async Task<int?> GetUsuarioIdFromTokenAsync(string token)
+        public Task<int?> GetUsuarioIdFromTokenAsync(string token) =>
+            Task.FromResult(GetUsuarioIdFromToken(token));
+
+        private int? GetUsuarioIdFromToken(string token)
         {
             if (string.IsNullOrWhiteSpace(token))
                 return null;

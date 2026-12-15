@@ -12,11 +12,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class CarritoRepository : GenericRepository<Carrito>, ICarritoRepository
     {
-        private readonly AppDbContext _context;
 
         public CarritoRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<Carrito?> GetActiveCarritoByUsuarioAsync(int usuarioId)

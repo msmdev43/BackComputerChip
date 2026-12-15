@@ -20,7 +20,7 @@ namespace computerChip.Services.Interfaces
         // ============================================
         // OPERACIONES DE MODIFICACIÓN
         // ============================================
-        Task<Carrito> GetOrCreateCarritoForUsuarioAsync(int usuarioId);
+        Task<Carrito?> GetOrCreateCarritoForUsuarioAsync(int usuarioId);
         Task<bool> AddProductToCarritoAsync(int usuarioId, int productoId, int cantidad, decimal precioUnitario);
         Task<bool> RemoveProductFromCarritoAsync(int usuarioId, int productoId);
         Task<bool> UpdateProductQuantityAsync(int usuarioId, int productoId, int cantidad);

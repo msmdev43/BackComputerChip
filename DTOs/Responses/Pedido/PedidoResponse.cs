@@ -6,6 +6,8 @@ namespace computerChip.DTOs.Responses.Pedido
         public int Id { get; set; }
         public string Numero { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
+        public string? SolicitudCancelacion { get; set; }
+        public string? Seguimiento { get; set; }
         public string EstadoPago { get; set; } = string.Empty;
         public string EstadoColor { get; set; } = string.Empty;
         public decimal Subtotal { get; set; }
@@ -59,6 +61,8 @@ namespace computerChip.DTOs.Responses.Pedido
         public int Id { get; set; }
         public string Numero { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
+        public string? SolicitudCancelacion { get; set; }
+        public string? Seguimiento { get; set; }
         public string EstadoPago { get; set; } = string.Empty;
         public decimal Subtotal { get; set; }
         public decimal Envio { get; set; }

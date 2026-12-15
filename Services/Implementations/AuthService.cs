@@ -55,6 +55,8 @@ namespace computerChip.Services.Implementations
             }
                 
 
+            if (usuario == null) return null;
+
             // Generar tokens JWT
             var accessToken = await _tokenService.GenerateAccessTokenAsync(usuario.id);
             var refreshTokenJwt = await _tokenService.GenerateRefreshTokenAsync();

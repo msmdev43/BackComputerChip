@@ -157,6 +157,7 @@ namespace computerChip.Services.Implementations
                 existing.stock = producto.stock;
                 existing.envioGratis = producto.envioGratis;
                 existing.consumoWatts = producto.consumoWatts;
+                existing.potenciaWatts = producto.potenciaWatts;
                 existing.soloOnline = producto.soloOnline;
                 existing.codigoSerie = producto.codigoSerie;
                 existing.updatedAt = DateTime.Now;

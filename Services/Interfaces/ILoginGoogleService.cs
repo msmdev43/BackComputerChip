@@ -17,7 +17,7 @@ namespace computerChip.Services.Interfaces
         // ============================================
         // OPERACIONES DE MODIFICACIÓN
         // ============================================
-        Task<LoginGoogle> CreateOrUpdateGoogleLoginAsync(string googleSub, string email, string nombre, string avatarUrl, string? refreshToken);
+        Task<LoginGoogle> CreateOrUpdateGoogleLoginAsync(string googleSub, string email, string nombre, string? avatarUrl, string? refreshToken);
         Task<bool> UpdateLastLoginAsync(int id);
         Task<bool> UpdateRefreshTokenAsync(int id, string refreshToken);
         Task<bool> SoftDeleteByUsuarioIdAsync(int usuarioId);

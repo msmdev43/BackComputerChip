@@ -268,6 +268,10 @@ namespace computerChip.Data
                     .HasColumnType("int")
                     .IsRequired(false);
 
+                entity.Property(e => e.potenciaWatts)
+                    .HasColumnType("int")
+                    .IsRequired(false);
+
                 entity.Property(e => e.soloOnline)
                     .HasColumnType("tinyint")
                     .HasDefaultValue(false)

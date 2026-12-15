@@ -10,11 +10,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class ZonaEnvioRepository : GenericRepository<ZonaEnvio>, IZonaEnvioRepository
     {
-        private readonly AppDbContext _context;
 
         public ZonaEnvioRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<ZonaEnvio?> GetByCodigoPostalAsync(string codigoPostal)

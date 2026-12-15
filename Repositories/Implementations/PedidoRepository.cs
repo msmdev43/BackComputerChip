@@ -14,13 +14,11 @@ namespace computerChip.Repositories.Implementations
 {
     public class PedidoRepository : GenericRepository<Pedidos>, IPedidoRepository
     {
-        private readonly AppDbContext _context;
         private readonly ICarritoRepository _carritoRepository;
 
         public PedidoRepository(AppDbContext context, ICarritoRepository carritoRepository)
             : base(context)
         {
-            _context = context;
             _carritoRepository = carritoRepository;
         }
 
@@ -80,7 +78,7 @@ namespace computerChip.Repositories.Implementations
         public async Task<decimal> GetTotalVentasAsync()
         {
             return await _context.Pedidos
-                .Where(p => p.estado != EstadoPedido.CANCELADO)
+                .Where(p => p.estado != EstadoPedido.CANCELADO && p.estadoPago == "APROBADO")
                 .SumAsync(p => p.total);
         }
 
@@ -90,7 +88,7 @@ namespace computerChip.Repositories.Implementations
                 .Where(p =>
                     p.createdAt >= desde &&
                     p.createdAt <= hasta &&
-                    p.estado != EstadoPedido.CANCELADO)
+                    p.estado != EstadoPedido.CANCELADO && p.estadoPago == "APROBADO")
                 .SumAsync(p => p.total);
         }
 
@@ -124,6 +122,20 @@ namespace computerChip.Repositories.Implementations
                 if (!transicionPermitida)
                     return false;
 
+                if (pedido.SolicitudCancelacion != null) return false;
+                if ((nuevoEstado == EstadoPedido.ENVIADO || nuevoEstado == EstadoPedido.ENTREGADO)
+                    && pedido.estadoPago != "APROBADO") return false;
+                if (nuevoEstado == EstadoPedido.CANCELADO)
+                {
+                    if (pedido.estadoPago is not ("NO_SOLICITADO" or "POR_PAGAR" or "RECHAZADO")) return false;
+                    pedido.estadoPago = "CANCELADO";
+                }
+                if (nuevoEstado == EstadoPedido.CONFIRMADO)
+                {
+                    if (pedido.estadoPago != "NO_SOLICITADO" || pedido.total <= 0) return false;
+                    pedido.estadoPago = "POR_PAGAR";
+                }
+                pedido.PagoRevision = Guid.NewGuid().ToString("N");
                 pedido.estado = nuevoEstado;
                 pedido.updatedAt = DateTime.Now;
                 return await SaveChangesAsync();
@@ -209,15 +221,15 @@ namespace computerChip.Repositories.Implementations
         public async Task<decimal> GetPromedioVentaAsync()
         {
             return await _context.Pedidos
-                .Where(p => p.estado != EstadoPedido.CANCELADO)
-                .AverageAsync(p => p.total);
+                .Where(p => p.estado != EstadoPedido.CANCELADO && p.estadoPago == "APROBADO")
+                .AverageAsync(p => (decimal?)p.total) ?? 0m;
         }
 
         public async Task<decimal> GetMaxVentaAsync()
         {
             return await _context.Pedidos
-                .Where(p => p.estado != EstadoPedido.CANCELADO)
-                .MaxAsync(p => p.total);
+                .Where(p => p.estado != EstadoPedido.CANCELADO && p.estadoPago == "APROBADO")
+                .MaxAsync(p => (decimal?)p.total) ?? 0m;
         }
 
         public async Task<int> GetTotalPedidosAsync()

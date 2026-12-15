@@ -11,11 +11,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class OfertaRepository : GenericRepository<Ofertas>, IOfertaRepository
     {
-        private readonly AppDbContext _context;
 
         public OfertaRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<Ofertas>> GetAllActiveAsync()

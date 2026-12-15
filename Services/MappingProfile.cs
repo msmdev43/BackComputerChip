@@ -122,6 +122,8 @@ namespace computerChip.Mappings
                     o => o.MapFrom(s => s.envioGratis))
                 .ForMember(d => d.ConsumoWatts,
                     o => o.MapFrom(s => s.consumoWatts))
+                .ForMember(d => d.PotenciaWatts,
+                    o => o.MapFrom(s => s.potenciaWatts))
                 .ForMember(d => d.SoloOnline,
                     o => o.MapFrom(s => s.soloOnline));
 
@@ -238,6 +240,7 @@ namespace computerChip.Mappings
 
             CreateMap<Pedidos, PedidoResponse>()
                 .ForMember(d => d.Numero, o => o.MapFrom(s => $"CC-{s.id:D6}"))
+                .ForMember(d => d.Estado, o => o.MapFrom(s => s.estado.ToString()))
                 .ForMember(d => d.EstadoPago, o => o.MapFrom(s => s.estadoPago))
                 .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.subtotal))
                 .ForMember(d => d.Envio, o => o.MapFrom(s => s.envio))
@@ -258,6 +261,7 @@ namespace computerChip.Mappings
 
             CreateMap<Pedidos, PedidoListResponse>()
                 .ForMember(d => d.Numero, o => o.MapFrom(s => $"CC-{s.id:D6}"))
+                .ForMember(d => d.Estado, o => o.MapFrom(s => s.estado.ToString()))
                 .ForMember(d => d.EstadoPago, o => o.MapFrom(s => s.estadoPago))
                 .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.subtotal))
                 .ForMember(d => d.Envio, o => o.MapFrom(s => s.envio))

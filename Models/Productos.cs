@@ -35,6 +35,9 @@ namespace computerChip.Models
         [Column("consumoWatts")]
         public int? consumoWatts { get; set; }
 
+        [Column("potenciaWatts")]
+        public int? potenciaWatts { get; set; }
+
         [Column("soloOnline")]
         public bool soloOnline { get; set; } = false;
 

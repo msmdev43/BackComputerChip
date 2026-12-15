@@ -8,11 +8,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class AtributoRepository : GenericRepository<Atributos>, IAtributoRepository
     {
-        private readonly AppDbContext _context;
 
         public AtributoRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<Atributos>> GetAllActiveAsync()

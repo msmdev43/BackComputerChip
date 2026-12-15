@@ -10,11 +10,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class CategoriaRepository : GenericRepository<Categorias>, ICategoriaRepository
     {
-        private readonly AppDbContext _context;
 
         public CategoriaRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<Categorias>> GetAllActiveAsync()

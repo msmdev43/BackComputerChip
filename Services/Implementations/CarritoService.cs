@@ -62,7 +62,7 @@ namespace computerChip.Services.Implementations
         // OPERACIONES DE MODIFICACIÓN
         // ============================================
 
-        public async Task<Carrito> GetOrCreateCarritoForUsuarioAsync(int usuarioId)
+        public async Task<Carrito?> GetOrCreateCarritoForUsuarioAsync(int usuarioId)
         {
             var carrito = await _carritoRepository.GetActiveCarritoByUsuarioAsync(usuarioId);
 
@@ -82,6 +82,7 @@ namespace computerChip.Services.Implementations
 
             // Obtener o crear carrito activo
             var carrito = await GetOrCreateCarritoForUsuarioAsync(usuarioId);
+            if (carrito == null) return false;
 
             return await _carritoRepository.AddProductToCarritoAsync(
                 carrito.id,

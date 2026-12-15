@@ -10,11 +10,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class EspecificacionesRepository : GenericRepository<Especificaciones>, IEspecificacionesRepository
     {
-        private readonly AppDbContext _context;
 
         public EspecificacionesRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<Especificaciones?> GetByTituloAsync(string titulo)

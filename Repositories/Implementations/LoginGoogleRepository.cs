@@ -9,11 +9,9 @@ namespace computerChip.Repositories.Implementations
 {
     public class LoginGoogleRepository : GenericRepository<LoginGoogle>, ILoginGoogleRepository
     {
-        private readonly AppDbContext _context;
 
         public LoginGoogleRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<LoginGoogle?> GetByGoogleSubAsync(string googleSub)
