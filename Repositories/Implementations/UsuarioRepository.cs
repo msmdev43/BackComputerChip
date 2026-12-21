@@ -49,7 +49,6 @@ namespace computerChip.Repositories.Implementations
                 .Include(u => u.Pedidos)
                     .ThenInclude(p => p.ZonaEnvio)
                 .Include(u => u.PushTokens)
-                .Include(u => u.SantanderTokens)
                 .FirstOrDefaultAsync(u => u.id == id && u.deletedAt == null);
         }
 

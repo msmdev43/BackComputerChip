@@ -40,7 +40,6 @@ namespace computerChip.Data
         public DbSet<Soporte> Soporte { get; set; }
         public DbSet<Admin> Admins { get; set; }
         public DbSet<PushToken> PushTokens { get; set; }
-        public DbSet<SantanderToken> SantanderTokens { get; set; }
         public DbSet<Cotizacion> Cotizaciones { get; set; }
         public DbSet<ItemCotizacion> ItemsCotizacion { get; set; }
 
@@ -158,11 +157,6 @@ namespace computerChip.Data
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasMany(e => e.PushTokens)
-                    .WithOne(e => e.Usuarios)
-                    .HasForeignKey(e => e.usuarioId)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                entity.HasMany(e => e.SantanderTokens)
                     .WithOne(e => e.Usuarios)
                     .HasForeignKey(e => e.usuarioId)
                     .OnDelete(DeleteBehavior.Cascade);
@@ -952,41 +946,6 @@ namespace computerChip.Data
                     .IsRequired();
 
                 entity.Property(e => e.dispositivo)
-                    .HasColumnType("varchar(50)")
-                    .HasMaxLength(50)
-                    .IsRequired(false);
-
-                entity.Property(e => e.createdAt)
-                    .HasColumnType("datetime")
-                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                entity.Property(e => e.updatedAt)
-                    .HasColumnType("datetime")
-                    .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                    .ValueGeneratedOnAddOrUpdate();
-            });
-
-            // ---------- SANTANDER TOKEN ----------
-            modelBuilder.Entity<SantanderToken>(entity =>
-            {
-                entity.HasKey(e => e.id);
-                entity.Property(e => e.id)
-                    .HasColumnType("int")
-                    .UseMySqlIdentityColumn();
-
-                entity.Property(e => e.accessToken)
-                    .HasColumnType("text")
-                    .IsRequired();
-
-                entity.Property(e => e.refreshToken)
-                    .HasColumnType("text")
-                    .IsRequired();
-
-                entity.Property(e => e.expiresIn)
-                    .HasColumnType("int")
-                    .IsRequired();
-
-                entity.Property(e => e.tokenType)
                     .HasColumnType("varchar(50)")
                     .HasMaxLength(50)
                     .IsRequired(false);

@@ -641,10 +641,45 @@ namespace computerChip.Migrations
                         .HasColumnType("int")
                         .HasColumnName("ofertas_idofertas");
 
+                    b.Property<DateTime?>("PagoExpiraUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("pago_expira_utc");
+
+                    b.Property<string>("PagoId")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("pago_id");
+
+                    b.Property<string>("PagoReferencia")
+                        .HasMaxLength(48)
+                        .HasColumnType("varchar(48)")
+                        .HasColumnName("pago_referencia");
+
+                    b.Property<string>("PagoRevision")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("pago_revision");
+
+                    b.Property<string>("PagoUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("pago_url");
+
                     b.Property<string>("RequestHash")
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)")
                         .HasColumnName("request_hash");
+
+                    b.Property<string>("Seguimiento")
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)")
+                        .HasColumnName("seguimiento");
+
+                    b.Property<string>("SolicitudCancelacion")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("solicitud_cancelacion");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("int")
@@ -718,41 +753,6 @@ namespace computerChip.Migrations
                         .HasColumnType("enum('PENDIENTE','CONFIRMADO','ENVIADO','ENTREGADO','CANCELADO')")
                         .HasDefaultValue("PENDIENTE")
                         .HasColumnName("estado");
-
-                    b.Property<string>("PagoReferencia")
-                        .HasMaxLength(48)
-                        .HasColumnType("varchar(48)")
-                        .HasColumnName("pago_referencia");
-
-                    b.Property<string>("PagoId")
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)")
-                        .HasColumnName("pago_id");
-
-                    b.Property<DateTime?>("PagoExpiraUtc")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("pago_expira_utc");
-
-                    b.Property<string>("PagoUrl")
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)")
-                        .HasColumnName("pago_url");
-
-                    b.Property<string>("PagoRevision")
-                        .IsConcurrencyToken()
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)")
-                        .HasColumnName("pago_revision");
-
-                    b.Property<string>("SolicitudCancelacion")
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)")
-                        .HasColumnName("solicitud_cancelacion");
-
-                    b.Property<string>("Seguimiento")
-                        .HasMaxLength(180)
-                        .HasColumnType("varchar(180)")
-                        .HasColumnName("seguimiento");
 
                     b.Property<string>("estadoPago")
                         .IsRequired()
@@ -844,10 +844,6 @@ namespace computerChip.Migrations
                         .HasColumnType("int")
                         .HasColumnName("consumoWatts");
 
-                    b.Property<int?>("potenciaWatts")
-                        .HasColumnType("int")
-                        .HasColumnName("potenciaWatts");
-
                     b.Property<DateTime>("createdAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
@@ -875,6 +871,10 @@ namespace computerChip.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)")
                         .HasColumnName("nombre");
+
+                    b.Property<int?>("potenciaWatts")
+                        .HasColumnType("int")
+                        .HasColumnName("potenciaWatts");
 
                     b.Property<decimal>("precio")
                         .HasColumnType("decimal(10,2)")
@@ -956,58 +956,6 @@ namespace computerChip.Migrations
                     b.HasIndex("usuarioId");
 
                     b.ToTable("push_token");
-                });
-
-            modelBuilder.Entity("computerChip.Models.SantanderToken", b =>
-                {
-                    b.Property<int>("id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("id"));
-
-                    b.Property<string>("accessToken")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("access_token");
-
-                    b.Property<DateTime>("createdAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasColumnName("createdAt")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<int>("expiresIn")
-                        .HasColumnType("int")
-                        .HasColumnName("expires_in");
-
-                    b.Property<string>("refreshToken")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("refresh_token");
-
-                    b.Property<string>("tokenType")
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("token_type");
-
-                    b.Property<DateTime>("updatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime")
-                        .HasColumnName("updatedAt")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlComputedColumn(b.Property<DateTime>("updatedAt"));
-
-                    b.Property<int>("usuarioId")
-                        .HasColumnType("int")
-                        .HasColumnName("usuario_id");
-
-                    b.HasKey("id");
-
-                    b.HasIndex("usuarioId");
-
-                    b.ToTable("santander_token");
                 });
 
             modelBuilder.Entity("computerChip.Models.Soporte", b =>
@@ -1516,17 +1464,6 @@ namespace computerChip.Migrations
                     b.Navigation("Usuarios");
                 });
 
-            modelBuilder.Entity("computerChip.Models.SantanderToken", b =>
-                {
-                    b.HasOne("computerChip.Models.Usuarios", "Usuarios")
-                        .WithMany("SantanderTokens")
-                        .HasForeignKey("usuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Usuarios");
-                });
-
             modelBuilder.Entity("computerChip.Models.TablasIntermedias.CarritoProductos", b =>
                 {
                     b.HasOne("computerChip.Models.Carrito", "Carrito")
@@ -1841,8 +1778,6 @@ namespace computerChip.Migrations
                     b.Navigation("Pedidos");
 
                     b.Navigation("PushTokens");
-
-                    b.Navigation("SantanderTokens");
 
                     b.Navigation("favoritos");
                 });
