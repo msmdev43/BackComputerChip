@@ -191,6 +191,7 @@ builder.Services.AddScoped<IEspecificacionesService, EspecificacionesService>();
 
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<IItemPedidoService, ItemPedidoService>();
+builder.Services.AddScoped<IMercadoPagoService, MercadoPagoService>();
 builder.Services.AddHttpClient<MercadoPagoClient>(client =>
 {
     client.BaseAddress = new Uri("https://api.mercadopago.com/");

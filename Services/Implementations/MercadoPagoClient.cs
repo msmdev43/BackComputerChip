@@ -1,8 +1,9 @@
+using computerChip.DTOs.Responses;
+using computerChip.Models;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using computerChip.Models;
 
 namespace computerChip.Services.Implementations;
 
@@ -15,6 +16,7 @@ public sealed class MercadoPagoClient(HttpClient http, IConfiguration config)
         && long.TryParse(Setting("CollectorId"), out var id) && id > 0
         && Uri.TryCreate(Front, UriKind.Absolute, out var url) && url.Scheme == "https"
         && url.Query == "" && url.Fragment == "" && url.UserInfo == "";
+    public bool IsLive => Live;
 
     public bool Signed(HttpRequest request, string id)
     {
@@ -42,26 +44,81 @@ public sealed class MercadoPagoClient(HttpClient http, IConfiguration config)
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    public async Task<string> Preference(Pedidos order)
+    public async Task<MercadoPagoPreferenceResponse> Preference(
+    Pedidos order,
+    string idempotencyKey)
     {
         var back = $"{Front}/mis-pedidos?pedido={order.id}";
-        var result = await Send(HttpMethod.Post, "checkout/preferences", new {
-            items = new[] { new { id = order.id.ToString(), title = $"ComputerChip · Pedido CC-{order.id:D6}",
-                quantity = 1, currency_id = "ARS", unit_price = order.total } },
-            external_reference = order.PagoReferencia,
-            expires = true,
-            expiration_date_from = DateTimeOffset.UtcNow.AddMinutes(-1).ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
-            expiration_date_to = new DateTimeOffset(order.PagoExpiraUtc!.Value).ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
-            back_urls = new { success = back, failure = back, pending = back },
-            auto_return = "approved"
-        });
+
+        var result = await Send(
+            HttpMethod.Post,
+            "checkout/preferences",
+            new
+            {
+                items = new[]
+                {
+                new
+                {
+                    id = order.id.ToString(),
+                    title = $"ComputerChip · Pedido CC-{order.id:D6}",
+                    quantity = 1,
+                    currency_id = "ARS",
+                    unit_price = order.total
+                }
+                },
+                external_reference = order.PagoReferencia,
+                expires = true,
+                expiration_date_from = DateTimeOffset.UtcNow
+                    .AddMinutes(-1)
+                    .ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
+                expiration_date_to = new DateTimeOffset(order.PagoExpiraUtc!.Value)
+                    .ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
+                back_urls = new
+                {
+                    success = back,
+                    failure = back,
+                    pending = back
+                },
+                auto_return = "approved"
+            },
+            idempotencyKey
+        );
+
         if (result.GetProperty("collector_id").ToString() != Setting("CollectorId"))
             throw new HttpRequestException("Cuenta de cobro incorrecta.");
-        var url = result.GetProperty(Live ? "init_point" : "sandbox_init_point").GetString();
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https"
-            || uri.Host is not ("www.mercadopago.com.ar" or "www.mercadopago.com" or "sandbox.mercadopago.com" or "sandbox.mercadopago.com.ar"))
+
+        var preferenceId = result.GetProperty("id").GetString();
+
+        var initPoint = result.GetProperty("init_point").GetString();
+        var sandboxInitPoint = result.TryGetProperty("sandbox_init_point", out var sandbox)
+            ? sandbox.GetString()
+            : null;
+
+        var checkoutUrl = Live ? initPoint : sandboxInitPoint;
+
+        ValidarUrlCheckout(checkoutUrl);
+
+        return new MercadoPagoPreferenceResponse
+        {
+            PreferenceId = preferenceId,
+            InitPoint = initPoint ?? string.Empty,
+            SandboxInitPoint = sandboxInitPoint ?? string.Empty,
+            CheckoutUrl = checkoutUrl!
+        };
+    }
+
+    private static void ValidarUrlCheckout(string? url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || uri.Host is not (
+                "www.mercadopago.com.ar"
+                or "www.mercadopago.com"
+                or "sandbox.mercadopago.com"
+                or "sandbox.mercadopago.com.ar"))
+        {
             throw new HttpRequestException("Destino de pago incorrecto.");
-        return uri.AbsoluteUri;
+        }
     }
 
     public Task<JsonElement> Payment(string id) => Send(HttpMethod.Get, $"v1/payments/{id}");

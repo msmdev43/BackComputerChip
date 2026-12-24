@@ -30,6 +30,24 @@ namespace computerChip.DTOs.Responses
         public string EstadoPedido { get; set; } = string.Empty;
         public string EstadoPago { get; set; } = string.Empty;
         public string Mensaje { get; set; } = string.Empty;
+
+        public string? UrlPago { get; set; }
+        public string? PreferenciaId { get; set; }
+    }
+
+    public class MercadoPagoPreferenceResponse
+    {
+        public string PreferenceId { get; set; } = string.Empty;
+        public string InitPoint { get; set; } = string.Empty;
+        public string SandboxInitPoint { get; set; } = string.Empty;
+        public string CheckoutUrl { get; set; } = string.Empty;
+    }
+
+    public class MercadoPagoCheckoutResponse
+    {
+        public string PreferenciaId { get; set; } = string.Empty;
+        public string UrlPago { get; set; } = string.Empty;
+        public string Estado { get; set; } = "PENDIENTE";
     }
 
     // ============================================

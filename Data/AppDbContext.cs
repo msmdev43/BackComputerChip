@@ -36,7 +36,6 @@ namespace computerChip.Data
         public DbSet<Especificaciones> Especificaciones { get; set; }
         public DbSet<Preguntas> Preguntas { get; set; }
         public DbSet<Atributos> Atributos { get; set; }
-        public DbSet<ProductosAtributos> ProductosAtributos { get; set; }
         public DbSet<Soporte> Soporte { get; set; }
         public DbSet<Admin> Admins { get; set; }
         public DbSet<PushToken> PushTokens { get; set; }
@@ -48,6 +47,7 @@ namespace computerChip.Data
         // ============================================
         public DbSet<CategoriasProductos> CategoriasProductos { get; set; }
         public DbSet<ProductosMarcas> ProductosMarcas { get; set; }
+        public DbSet<ProductosAtributos> ProductosAtributos { get; set; }
         public DbSet<ProductosImagenes> ProductosImagenes { get; set; }
         public DbSet<ProductosOfertas> ProductosOfertas { get; set; }
         public DbSet<ProductosPreguntas> ProductosPreguntas { get; set; }
@@ -55,6 +55,7 @@ namespace computerChip.Data
         public DbSet<PedidosItemPedido> PedidosItemPedido { get; set; }
         public DbSet<ItemPedidoProductos> ItemPedidoProductos { get; set; }
         public DbSet<UsuarioFavoritos> UsuarioFavoritos { get; set; }
+        public DbSet<MercadoPagoPedido> MercadoPagoPedidos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -1265,6 +1266,28 @@ namespace computerChip.Data
                     .WithMany(e => e.ItemsPedidoProductos)
                     .HasForeignKey(e => e.productoId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<MercadoPagoPedido>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.HasIndex(e => e.PreferenciaId)
+                    .IsUnique();
+
+                entity.HasIndex(e => e.PaymentId)
+                    .IsUnique();
+
+                entity.HasIndex(e => e.ExternalReference);
+
+                entity.HasOne(e => e.Pedido)
+                    .WithMany()
+                    .HasForeignKey(e => e.PedidoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(e => e.PedidoId);
+                entity.HasIndex(e => e.ClaveIdempotencia)
+                    .IsUnique();
             });
         }
     }

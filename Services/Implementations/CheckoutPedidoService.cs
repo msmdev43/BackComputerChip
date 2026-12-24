@@ -24,16 +24,18 @@ namespace computerChip.Services.Implementations
     {
         private const int MaximoReintentosConcurrencia = 2;
         private readonly AppDbContext _context;
-
-        public CheckoutPedidoService(AppDbContext context)
+        private readonly IMercadoPagoService _mercadoPagoService;
+        public CheckoutPedidoService(AppDbContext context, IMercadoPagoService mercadoPagoService)
         {
             _context = context;
+            _mercadoPagoService = mercadoPagoService;
+
         }
 
         public async Task<CheckoutPedidoResponse> CrearPedidoAsync(
-            int usuarioId,
-            CrearPedidoRequest request,
-            string idempotencyKey)
+    int usuarioId,
+    CrearPedidoRequest request,
+    string idempotencyKey)
         {
             if (usuarioId <= 0)
                 throw new UnauthorizedAccessException("Usuario no válido.");
@@ -42,62 +44,107 @@ namespace computerChip.Services.Implementations
                 throw new CheckoutConflictException("La cotización es obligatoria.");
 
             if (!Guid.TryParse(idempotencyKey, out var parsedKey))
-                throw new CheckoutConflictException("El encabezado Idempotency-Key debe contener un UUID válido.");
+                throw new CheckoutConflictException(
+                    "El encabezado Idempotency-Key debe contener un UUID válido.");
 
             var key = parsedKey.ToString("D");
             var cotizacionId = request.CotizacionId.Trim();
 
-            if (cotizacionId.Length != 32 || !Guid.TryParseExact(cotizacionId, "N", out _))
-                throw new CheckoutConflictException("El identificador de cotización no es válido.");
+            if (cotizacionId.Length != 32 ||
+                !Guid.TryParseExact(cotizacionId, "N", out _))
+            {
+                throw new CheckoutConflictException(
+                    "El identificador de cotización no es válido.");
+            }
 
             var requestHash = CalcularHash(usuarioId, cotizacionId);
 
-            var pedidoExistente = await BuscarPedidoPorClaveAsync(key);
-            if (pedidoExistente != null)
-                return ObtenerRespuestaIdempotente(pedidoExistente, usuarioId, requestHash);
+            Pedidos? pedido = await BuscarPedidoPorClaveAsync(key);
 
-            for (var intento = 0; ; intento++)
+            if (pedido != null)
             {
-                try
+                ValidarPedidoIdempotente(pedido, usuarioId, requestHash);
+            }
+            else
+            {
+                for (var intento = 0; ; intento++)
                 {
-                    return await CrearPedidoEnTransaccionAsync(
-                        usuarioId, cotizacionId, key, requestHash);
-                }
-                catch (Exception ex) when (EsConflictoDeUnicidad(ex))
-                {
-                    LimpiarSeguimiento();
+                    try
+                    {
+                        pedido = await CrearPedidoEnTransaccionAsync(
+                            usuarioId,
+                            cotizacionId,
+                            key,
+                            requestHash);
 
-                    // Otra solicitud pudo haber confirmado la misma clave.
-                    pedidoExistente = await BuscarPedidoPorClaveAsync(key);
-                    if (pedidoExistente != null)
-                        return ObtenerRespuestaIdempotente(pedidoExistente, usuarioId, requestHash);
+                        break;
+                    }
+                    catch (Exception ex) when (EsConflictoDeUnicidad(ex))
+                    {
+                        LimpiarSeguimiento();
 
-                    // La cotización pudo haber sido consumida con otra clave.
-                    var pedidoPorCotizacion = await _context.Pedidos
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(p => p.CotizacionId == cotizacionId);
+                        pedido = await BuscarPedidoPorClaveAsync(key);
 
-                    if (pedidoPorCotizacion != null)
-                        throw new CheckoutConflictException("Esta cotización ya fue confirmada.");
+                        if (pedido != null)
+                        {
+                            ValidarPedidoIdempotente(
+                                pedido, usuarioId, requestHash);
 
-                    throw new CheckoutConflictException(
-                        "No se pudo confirmar el pedido porque se produjo un conflicto de concurrencia.");
-                }
-                catch (Exception ex) when (EsDeadlockOBloqueo(ex) && intento < MaximoReintentosConcurrencia)
-                {
-                    // MySQL revierte la transacción afectada por deadlock o timeout.
-                    // Limpiamos entidades agregadas/trackeadas antes de reintentar.
-                    LimpiarSeguimiento();
-                    await Task.Delay(100 * (intento + 1));
+                            break;
+                        }
+
+                        var pedidoPorCotizacion = await _context.Pedidos
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(p => p.CotizacionId == cotizacionId);
+
+                        if (pedidoPorCotizacion != null)
+                            throw new CheckoutConflictException(
+                                "Esta cotización ya fue confirmada.");
+
+                        throw new CheckoutConflictException(
+                            "No se pudo confirmar el pedido por un conflicto de concurrencia.");
+                    }
+                    catch (Exception ex) when (
+                        EsDeadlockOBloqueo(ex) &&
+                        intento < MaximoReintentosConcurrencia)
+                    {
+                        LimpiarSeguimiento();
+                        await Task.Delay(100 * (intento + 1));
+                    }
                 }
             }
+
+            return await PrepararCheckoutAsync(pedido!);
         }
 
-        private async Task<CheckoutPedidoResponse> CrearPedidoEnTransaccionAsync(
-            int usuarioId,
-            string cotizacionId,
-            string key,
-            string requestHash)
+        private async Task<CheckoutPedidoResponse> PrepararCheckoutAsync(Pedidos pedido)
+        {
+            if (pedido.PagoExpiraUtc == null ||
+                pedido.PagoExpiraUtc <= DateTime.UtcNow)
+            {
+                throw new CheckoutConflictException(
+                    "El plazo para realizar el pago venció. Debés generar una nueva cotización.");
+            }
+
+            var checkout = await _mercadoPagoService.CrearCheckoutAsync(pedido);
+
+            return new CheckoutPedidoResponse
+            {
+                Id = pedido.id,
+                Numero = $"CC-{pedido.id:D6}",
+                EstadoPedido = "Pendiente de disponibilidad",
+                EstadoPago = checkout.Estado,
+                Mensaje = "Tu pedido fue registrado. Completá el pago para continuar.",
+                PreferenciaId = checkout.PreferenciaId,
+                UrlPago = checkout.UrlPago
+            };
+        }
+
+        private async Task<Pedidos> CrearPedidoEnTransaccionAsync(
+        int usuarioId,
+        string cotizacionId,
+        string key,
+        string requestHash)
         {
             await using var transaction = await _context.Database
                 .BeginTransactionAsync(IsolationLevel.Serializable);
@@ -109,9 +156,10 @@ namespace computerChip.Services.Implementations
 
             if (pedidoExistente != null)
             {
-                var respuesta = ObtenerRespuestaIdempotente(pedidoExistente, usuarioId, requestHash);
+                ValidarPedidoIdempotente(pedidoExistente, usuarioId, requestHash);
+
                 await transaction.CommitAsync();
-                return respuesta;
+                return pedidoExistente;
             }
 
             var cotizacion = await _context.Cotizaciones
@@ -191,6 +239,8 @@ namespace computerChip.Services.Implementations
                 subtotal = cotizacion.subtotal,
                 envio = cotizacion.envio,
                 total = cotizacion.total,
+                PagoReferencia = $"CC-{Guid.NewGuid():N}",
+                PagoExpiraUtc = ahora.AddMinutes(30),
                 createdAt = ahora,
                 updatedAt = ahora
             };
@@ -228,7 +278,7 @@ namespace computerChip.Services.Implementations
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return CrearRespuesta(pedido);
+            return pedido;
         }
 
         private Task<Pedidos?> BuscarPedidoPorClaveAsync(string key)
@@ -274,19 +324,17 @@ namespace computerChip.Services.Implementations
             return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
-        private static CheckoutPedidoResponse ObtenerRespuestaIdempotente(
-            Pedidos pedido,
-            int usuarioId,
-            string requestHash)
+        private static void ValidarPedidoIdempotente(Pedidos pedido, int usuarioId, string requestHash)
         {
-            if (pedido.UsuarioId != usuarioId
-                || !string.Equals(pedido.RequestHash, requestHash, StringComparison.Ordinal))
+            if (pedido.UsuarioId != usuarioId ||
+                !string.Equals(
+                    pedido.RequestHash,
+                    requestHash,
+                    StringComparison.Ordinal))
             {
                 throw new CheckoutConflictException(
                     "La clave Idempotency-Key ya fue utilizada con otra solicitud.");
             }
-
-            return CrearRespuesta(pedido);
         }
 
         private static CheckoutPedidoResponse CrearRespuesta(Pedidos pedido)
