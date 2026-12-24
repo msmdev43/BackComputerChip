@@ -33,7 +33,8 @@ namespace computerChip.Services
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, usuario.id.ToString())
+                new Claim(ClaimTypes.NameIdentifier, usuario.id.ToString()),
+                new Claim(ClaimTypes.Role, "Cliente")
             };
             if (!string.IsNullOrWhiteSpace(usuario.email))
                 claims.Add(new Claim(ClaimTypes.Email, usuario.email));

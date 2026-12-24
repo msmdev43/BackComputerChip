@@ -71,7 +71,7 @@ public sealed class MercadoPagoClient(HttpClient http, IConfiguration config)
                 expiration_date_from = DateTimeOffset.UtcNow
                     .AddMinutes(-1)
                     .ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
-                expiration_date_to = new DateTimeOffset(order.PagoExpiraUtc!.Value)
+                expiration_date_to = new DateTimeOffset(DateTime.SpecifyKind(order.PagoExpiraUtc!.Value, DateTimeKind.Utc))
                     .ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz"),
                 back_urls = new
                 {
@@ -88,6 +88,8 @@ public sealed class MercadoPagoClient(HttpClient http, IConfiguration config)
             throw new HttpRequestException("Cuenta de cobro incorrecta.");
 
         var preferenceId = result.GetProperty("id").GetString();
+        if (string.IsNullOrWhiteSpace(preferenceId))
+            throw new HttpRequestException("Falta el identificador de la preferencia.");
 
         var initPoint = result.GetProperty("init_point").GetString();
         var sandboxInitPoint = result.TryGetProperty("sandbox_init_point", out var sandbox)

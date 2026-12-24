@@ -24,12 +24,9 @@ namespace computerChip.Services.Implementations
     {
         private const int MaximoReintentosConcurrencia = 2;
         private readonly AppDbContext _context;
-        private readonly IMercadoPagoService _mercadoPagoService;
-        public CheckoutPedidoService(AppDbContext context, IMercadoPagoService mercadoPagoService)
+        public CheckoutPedidoService(AppDbContext context)
         {
             _context = context;
-            _mercadoPagoService = mercadoPagoService;
-
         }
 
         public async Task<CheckoutPedidoResponse> CrearPedidoAsync(
@@ -114,30 +111,8 @@ namespace computerChip.Services.Implementations
                 }
             }
 
-            return await PrepararCheckoutAsync(pedido!);
-        }
-
-        private async Task<CheckoutPedidoResponse> PrepararCheckoutAsync(Pedidos pedido)
-        {
-            if (pedido.PagoExpiraUtc == null ||
-                pedido.PagoExpiraUtc <= DateTime.UtcNow)
-            {
-                throw new CheckoutConflictException(
-                    "El plazo para realizar el pago venció. Debés generar una nueva cotización.");
-            }
-
-            var checkout = await _mercadoPagoService.CrearCheckoutAsync(pedido);
-
-            return new CheckoutPedidoResponse
-            {
-                Id = pedido.id,
-                Numero = $"CC-{pedido.id:D6}",
-                EstadoPedido = "Pendiente de disponibilidad",
-                EstadoPago = checkout.Estado,
-                Mensaje = "Tu pedido fue registrado. Completá el pago para continuar.",
-                PreferenciaId = checkout.PreferenciaId,
-                UrlPago = checkout.UrlPago
-            };
+            // El cliente puede iniciar el pago en /Pagos/{id}/checkout una vez registrado el pedido.
+            return CrearRespuesta(pedido!);
         }
 
         private async Task<Pedidos> CrearPedidoEnTransaccionAsync(
@@ -226,7 +201,7 @@ namespace computerChip.Services.Implementations
                 ZonaEnvioId = cotizacion.ZonaEnvioId.Value,
                 OfertaId = null,
                 estado = EstadoPedido.PENDIENTE,
-                estadoPago = "NO_SOLICITADO",
+                estadoPago = "POR_PAGAR",
                 compradorNombre = cotizacion.compradorNombre,
                 compradorEmail = cotizacion.compradorEmail,
                 compradorTelefono = cotizacion.compradorTelefono,
@@ -240,7 +215,7 @@ namespace computerChip.Services.Implementations
                 envio = cotizacion.envio,
                 total = cotizacion.total,
                 PagoReferencia = $"CC-{Guid.NewGuid():N}",
-                PagoExpiraUtc = ahora.AddMinutes(30),
+                PagoExpiraUtc = null,
                 createdAt = ahora,
                 updatedAt = ahora
             };
@@ -343,9 +318,11 @@ namespace computerChip.Services.Implementations
             {
                 Id = pedido.id,
                 Numero = $"CC-{pedido.id:D6}",
-                EstadoPedido = "Pendiente de disponibilidad",
-                EstadoPago = "No solicitado",
-                Mensaje = "Revisaremos la disponibilidad y te contactaremos."
+                EstadoPedido = pedido.estado.ToString(),
+                EstadoPago = pedido.estadoPago,
+                Mensaje = pedido.estado == EstadoPedido.PENDIENTE
+                    ? "Pedido registrado. La disponibilidad queda sujeta a confirmación del proveedor."
+                    : "Consultá el estado actualizado en Mis pedidos."
             };
         }
     }

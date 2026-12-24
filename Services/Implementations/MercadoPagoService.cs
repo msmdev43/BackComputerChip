@@ -36,7 +36,7 @@ namespace computerChip.Services.Implementations
                 throw new InvalidOperationException(
                     "El pedido no tiene un identificador válido.");
 
-            if (pedido.estado != EstadoPedido.CONFIRMADO ||
+            if (pedido.estado is not (EstadoPedido.PENDIENTE or EstadoPedido.CONFIRMADO) ||
                 pedido.SolicitudCancelacion != null)
             {
                 throw new InvalidOperationException(
@@ -47,16 +47,8 @@ namespace computerChip.Services.Implementations
                 throw new InvalidOperationException(
                     "El importe del pedido no es válido.");
 
-            if (pedido.PagoExpiraUtc == null ||
-                pedido.PagoExpiraUtc <= DateTime.UtcNow)
-            {
-                throw new InvalidOperationException(
-                    "El plazo para realizar el pago venció.");
-            }
-
-            if (string.IsNullOrWhiteSpace(pedido.PagoReferencia))
-                throw new InvalidOperationException(
-                    "El pedido no tiene una referencia de pago.");
+            if (pedido.estadoPago is not ("POR_PAGAR" or "NO_SOLICITADO" or "RECHAZADO"))
+                throw new InvalidOperationException("Actualizá el estado del pedido antes de pagar.");
 
             // Buscar una preferencia anterior.
             var intentoExistente = await _context.MercadoPagoPedidos
@@ -68,6 +60,8 @@ namespace computerChip.Services.Implementations
             if (intentoExistente != null)
             {
                 // Si el pago ya fue aprobado, no se debe iniciar otro checkout.
+                if (pedido.PagoExpiraUtc == null || pedido.PagoExpiraUtc <= DateTime.UtcNow)
+                    throw new CheckoutConflictException("El enlace de pago venció. Contactá a la tienda antes de repetir el pedido.");
                 if (intentoExistente.Estado == "APPROVED")
                     throw new InvalidOperationException(
                         "El pedido ya tiene un pago aprobado.");
@@ -84,6 +78,11 @@ namespace computerChip.Services.Implementations
                 }
             }
 
+            // El plazo comienza al abrir el pago después de la confirmación.
+            if (string.IsNullOrWhiteSpace(pedido.PagoReferencia))
+                pedido.PagoReferencia = $"CC-{Guid.NewGuid():N}";
+            pedido.PagoExpiraUtc = DateTime.UtcNow.AddMinutes(30);
+
             // La misma clave se reutiliza en los reintentos de creación
             // de preferencia para este pedido.
             var idempotencyKey = $"cc-pref-{pedido.id}";
@@ -95,6 +94,7 @@ namespace computerChip.Services.Implementations
             var nuevoIntento = new MercadoPagoPedido
             {
                 PedidoId = pedido.id,
+                ClaveIdempotencia = idempotencyKey,
                 PreferenciaId = preference.PreferenceId,
                 ExternalReference = pedido.PagoReferencia,
                 Estado = "CREATED",

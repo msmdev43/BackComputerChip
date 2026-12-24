@@ -43,7 +43,7 @@ namespace computerChip.Controllers
             if (!mp.Ready)
                 return Unavailable();
 
-            if (order.estado != EstadoPedido.CONFIRMADO ||
+            if (order.estado is not (EstadoPedido.PENDIENTE or EstadoPedido.CONFIRMADO) ||
                 order.total <= 0 ||
                 order.SolicitudCancelacion != null ||
                 order.estadoPago is not ("POR_PAGAR" or "NO_SOLICITADO" or "RECHAZADO"))
@@ -60,6 +60,18 @@ namespace computerChip.Controllers
                     url = checkout.UrlPago,
                     preferenceId = checkout.PreferenciaId
                 });
+            }
+            catch (DbUpdateException)
+            {
+                return Changed();
+            }
+            catch (CheckoutConflictException e)
+            {
+                return Conflict(new { error = e.Message });
+            }
+            catch (InvalidOperationException)
+            {
+                return Unavailable();
             }
             catch (Exception e) when (
                 e is HttpRequestException or

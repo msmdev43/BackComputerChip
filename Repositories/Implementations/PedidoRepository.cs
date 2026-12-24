@@ -132,8 +132,9 @@ namespace computerChip.Repositories.Implementations
                 }
                 if (nuevoEstado == EstadoPedido.CONFIRMADO)
                 {
-                    if (pedido.estadoPago != "NO_SOLICITADO" || pedido.total <= 0) return false;
-                    pedido.estadoPago = "POR_PAGAR";
+                    if (pedido.total <= 0 || pedido.estadoPago is not
+                        ("NO_SOLICITADO" or "POR_PAGAR" or "RECHAZADO" or "APROBADO")) return false;
+                    if (pedido.estadoPago == "NO_SOLICITADO") pedido.estadoPago = "POR_PAGAR";
                 }
                 pedido.PagoRevision = Guid.NewGuid().ToString("N");
                 pedido.estado = nuevoEstado;
